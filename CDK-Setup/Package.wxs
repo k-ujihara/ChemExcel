@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <!--
+    CDK-Excel: the Office add-in, its worksheet functions, and the Java worker that
+    does the chemistry.
+
+    RDKit-Excel is a separate package with its own upgrade code and its own folder, so
+    the two can be installed at the same time and removed one at a time.
+  -->
+
+  <Package Name="CDK-Excel"
+           Manufacturer="Kazuya Ujihara"
+           Version="$(ChemExcelVersion)"
+           UpgradeCode="7C4E1E6A-3B9D-4F2A-9D51-5E8C4A1B0C01"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of CDK-Excel is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!--
+      Excel loads the add-in into its own process, so a 32-bit Excel cannot load it.
+      Saying so here is kinder than letting the add-in install and then do nothing.
+    -->
+    <Launch Condition="VersionNT64"
+            Message="CDK-Excel needs 64-bit Windows." />
+    <Property Id="VSTORUNTIME">
+      <RegistrySearch Id="VstoRuntime" Root="HKLM" Bitness="always32"
+                      Key="SOFTWARE\Microsoft\VSTO Runtime Setup\v4R"
+                      Name="Version" Type="raw" />
+    </Property>
+    <Launch Condition="Installed OR VSTORUNTIME"
+            Message="CDK-Excel needs the Microsoft Visual Studio 2010 Tools for Office Runtime. Install it from Microsoft, then run this installer again." />
+
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="ManufacturerFolder" Name="Kazuya Ujihara">
+        <Directory Id="INSTALLFOLDER" Name="CDK-Excel" />
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="CDK-Excel" Level="1">
+      <ComponentGroupRef Id="AddInFiles" />
+      <ComponentGroupRef Id="WorkerFiles" />
+      <ComponentRef Id="ExcelRegistration" />
+    </Feature>
+
+    <!--
+      How Excel finds the add-in. "vstolocal" tells the Office runtime to load it from
+      this folder rather than caching a copy of it, which is what makes an upgrade take
+      effect. Registering for the whole machine, rather than for one person, is also
+      what lets Office load the add-in without asking about its publisher.
+    -->
+    <Component Id="ExcelRegistration" Directory="INSTALLFOLDER" Guid="7C4E1E6A-3B9D-4F2A-9D51-5E8C4A1B0C11">
+      <RegistryKey Root="HKLM" Key="Software\Microsoft\Office\Excel\Addins\CDK-ExcelAddIn">
+        <RegistryValue Type="string" Name="Description"
+                       Value="Cheminformatics for Excel, computed by the Chemistry Development Kit." />
+        <RegistryValue Type="string" Name="FriendlyName" Value="CDK-Excel" />
+        <RegistryValue Type="integer" Name="LoadBehavior" Value="3" />
+        <RegistryValue Type="string" Name="Manifest"
+                       Value="[INSTALLFOLDER]CDK-ExcelAddIn.vsto|vstolocal" />
+      </RegistryKey>
+    </Component>
+
+  </Package>
+
+  <Fragment>
+    <!-- What the Office add-in project built: the add-in, its manifests, the packed
+         .xll holding the worksheet functions, and the assemblies they need beside
+         them. -->
+    <ComponentGroup Id="AddInFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(AddInBuildPath)\**">
+        <Exclude Files="$(AddInBuildPath)\*.pdb" />
+        <Exclude Files="$(AddInBuildPath)\*.xml" />
+      </Files>
+    </ComponentGroup>
+  </Fragment>
+
+  <Fragment>
+    <!-- The worker: the Java runtime, the Chemistry Development Kit, and the program
+         that puts them together. -->
+    <ComponentGroup Id="WorkerFiles" Directory="WorkerFolder">
+      <Files Include="$(WorkerBuildPath)\**" />
+    </ComponentGroup>
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Directory Id="WorkerFolder" Name="CDK-Worker" />
+    </DirectoryRef>
+  </Fragment>
+
+</Wix>

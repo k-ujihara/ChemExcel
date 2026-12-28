@@ -1,0 +1,25 @@
+<Solution>
+  <!--
+    CDK-Excel: worksheet functions and an Office add-in, both of which ask the Java
+    worker in CDK-Worker to do the chemistry.
+  -->
+  <Folder Name="/Shared/">
+    <File Path="README.md" />
+    <File Path="Shared/Versions.props" />
+    <File Path="tools/Download.ps1" />
+    <File Path="tools/EnsureSigningCertificate.ps1" />
+    <File Path="tools/Worker.targets" />
+  </Folder>
+  <Folder Name="/Worker/">
+    <File Path="CDK-Worker/pom.xml" />
+    <File Path="CDK-Worker/setup.ps1" />
+  </Folder>
+  <Project Path="CDK-Excel/CDK-Excel.csproj" />
+  <Project Path="CDK-ExcelAddIn/CDK-ExcelAddIn.csproj" />
+  <Project Path="CDK-ExcelTests/CDK-ExcelTests.csproj" />
+  <Project Path="CDK-Setup/CDK-Setup.wixproj">
+    <!-- The package is always 64-bit, whatever platform the solution is building. -->
+    <Build Solution="*|Any CPU" Project="true" />
+    <Platform Solution="*|Any CPU" Project="x64" />
+  </Project>
+</Solution>

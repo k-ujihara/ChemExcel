@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DnaLibrary Name="RDKit-Excel Add-In" RuntimeVersion="v4.0" xmlns="http://schemas.excel-dna.net/addin/2020/07/dnalibrary">
+  <!--
+       The worksheet functions of RDKit-Excel. The chemistry is done by the Python worker
+       in the RDKit-Worker folder beside this add-in, which is started on first use.
+  -->
+  <ExternalLibrary Path="RDKitExcel.dll" ExplicitExports="true" LoadFromBytes="true" Pack="true" IncludePdb="false" />
+  <Reference Path="ExcelDna.IntelliSense.dll" Pack="true" />
+  <Reference Path="Newtonsoft.Json.dll" Pack="true" />
+</DnaLibrary>

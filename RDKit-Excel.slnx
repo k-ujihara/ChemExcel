@@ -1,0 +1,26 @@
+<Solution>
+  <!--
+    RDKit-Excel: worksheet functions and an Office add-in, both of which ask the Python
+    worker in RDKit-Worker to do the chemistry.
+  -->
+  <Folder Name="/Shared/">
+    <File Path="README.md" />
+    <File Path="Shared/Versions.props" />
+    <File Path="tools/Download.ps1" />
+    <File Path="tools/EnsureSigningCertificate.ps1" />
+    <File Path="tools/Worker.targets" />
+  </Folder>
+  <Folder Name="/Worker/">
+    <File Path="RDKit-Worker/requirements.txt" />
+    <File Path="RDKit-Worker/rdkit_worker.py" />
+    <File Path="RDKit-Worker/setup.ps1" />
+  </Folder>
+  <Project Path="RDKit-Excel/RDKit-Excel.csproj" />
+  <Project Path="RDKit-ExcelAddIn/RDKit-ExcelAddIn.csproj" />
+  <Project Path="RDKit-ExcelTests/RDKit-ExcelTests.csproj" />
+  <Project Path="RDKit-Setup/RDKit-Setup.wixproj">
+    <!-- The package is always 64-bit, whatever platform the solution is building. -->
+    <Build Solution="*|Any CPU" Project="true" />
+    <Platform Solution="*|Any CPU" Project="x64" />
+  </Project>
+</Solution>

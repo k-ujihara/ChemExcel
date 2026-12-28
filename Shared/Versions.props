@@ -1,0 +1,15 @@
+<Project>
+
+  <!--
+    The version both add-ins carry. Raise it here and every assembly, every installer
+    and the upgrade logic of both MSIs follow.
+  -->
+
+  <PropertyGroup>
+    <ChemExcelVersion>1.0.0</ChemExcelVersion>
+    <Version>$(ChemExcelVersion)</Version>
+    <AssemblyVersion>$(ChemExcelVersion).0</AssemblyVersion>
+    <FileVersion>$(ChemExcelVersion).0</FileVersion>
+  </PropertyGroup>
+
+</Project>

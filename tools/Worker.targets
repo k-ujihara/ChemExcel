@@ -1,0 +1,51 @@
+<Project>
+
+  <!--
+    Builds the toolkit worker a project depends on, and embeds its function list.
+
+    A project sets WorkerName (such as CDK-Worker) before importing this file. The
+    worker's setup script downloads its runtime, builds it and writes functions.json;
+    that file is then compiled into the add-in, which registers exactly the functions
+    the worker offers. Nothing is installed on the machine, and the first build after a
+    clone takes a few minutes while the runtime is fetched.
+  -->
+
+  <PropertyGroup>
+    <WorkerDirectory>$(MSBuildThisFileDirectory)..\$(WorkerName)</WorkerDirectory>
+    <WorkerSetupScript>$(WorkerDirectory)\setup.ps1</WorkerSetupScript>
+    <WorkerManifest>$(WorkerDirectory)\dist\functions.json</WorkerManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Changing any of these means the worker has to be built again. -->
+    <WorkerInput Include="$(WorkerDirectory)\setup.ps1" />
+    <WorkerInput Include="$(WorkerDirectory)\pom.xml" Condition="Exists('$(WorkerDirectory)\pom.xml')" />
+    <WorkerInput Include="$(WorkerDirectory)\requirements.txt" Condition="Exists('$(WorkerDirectory)\requirements.txt')" />
+    <WorkerInput Include="$(WorkerDirectory)\src\**\*.java" />
+    <WorkerInput Include="$(WorkerDirectory)\*.py" />
+    <WorkerInput Include="$(MSBuildThisFileDirectory)Download.ps1" />
+  </ItemGroup>
+
+  <Target Name="BuildToolkitWorker"
+          BeforeTargets="BeforeBuild;BeforeResGen"
+          Inputs="@(WorkerInput)"
+          Outputs="$(WorkerManifest)">
+    <Message Importance="high" Text="Building the $(WorkerName) runtime. The first run downloads it and takes a few minutes." />
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(WorkerSetupScript)&quot;"
+          WorkingDirectory="$(WorkerDirectory)" />
+  </Target>
+
+  <!--
+    The manifest is embedded rather than copied: Excel-DNA can pack the add-in into a
+    single .xll, and a loose file beside it would not survive that.
+  -->
+  <Target Name="EmbedWorkerManifest" DependsOnTargets="BuildToolkitWorker" BeforeTargets="PrepareForBuild">
+    <ItemGroup>
+      <EmbeddedResource Include="$(WorkerManifest)" Condition="Exists('$(WorkerManifest)')">
+        <LogicalName>functions.json</LogicalName>
+        <Visible>false</Visible>
+      </EmbeddedResource>
+    </ItemGroup>
+  </Target>
+
+</Project>
