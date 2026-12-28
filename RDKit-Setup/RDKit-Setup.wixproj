@@ -1,0 +1,46 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <!--
+    Builds RDKit-Excel.msi.
+
+    WiX 5, not a later one: WiX 6 and 7 are only licensed to people who pay the Open
+    Source Maintenance Fee, and refuse to build without it.
+
+    Everything the add-in needs is in the one package, the bundled Python runtime
+    included: a person installing it is not asked to install Python first.
+  -->
+
+  <Import Project="..\Shared\Versions.props" />
+
+  <PropertyGroup>
+    <OutputName>RDKit-Excel</OutputName>
+    <OutputType>Package</OutputType>
+    <!-- The package is 64-bit whatever configuration the solution is building: there
+         is no 32-bit add-in to package. -->
+    <InstallerPlatform>x64</InstallerPlatform>
+    <Platforms>AnyCPU;Any CPU;x64</Platforms>
+    <DefineConstants>
+      ChemExcelVersion=$(ChemExcelVersion);
+      AddInBuildPath=$(MSBuildThisFileDirectory)..\RDKit-ExcelAddIn\bin\$(Configuration);
+      WorkerBuildPath=$(MSBuildThisFileDirectory)..\RDKit-Worker\dist
+    </DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+  <!--
+    The add-in is built first: the package is made of what it produces, the worksheet
+    functions included, since they are built and laid down beside it.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\RDKit-ExcelAddIn\RDKit-ExcelAddIn.csproj">
+      <Name>RDKit-ExcelAddIn</Name>
+      <Project>{0A5F2E17-9C1C-4E0B-9E2C-1E1D3E86B002}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <OutputItemType></OutputItemType>
+    </ProjectReference>
+  </ItemGroup>
+
+</Project>

@@ -263,3 +263,18 @@ ModelManifest.xml
 .fake/
 
 #
+
+# The certificate that signs the Office manifests is made by the build, per machine.
+*_TemporaryKey.pfx
+
+# What the workers' setup scripts download and build. Everything here is made from
+# setup.ps1, pom.xml and requirements.txt, which are in version control.
+CDK-Worker/.tools/
+CDK-Worker/dist/
+CDK-Worker/target/
+RDKit-Worker/.tools/
+RDKit-Worker/dist/
+
+# Intermediate data for the generated function reference
+tools/docs/*.json
+__pycache__/

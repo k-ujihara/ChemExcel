@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Tests for RDKit-Excel. They start the real worker: there is little point testing a
+       stand-in for the toolkit. -->
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>RDKitExcelTests</AssemblyName>
+    <RootNamespace>RDKitExcel.Tests</RootNamespace>
+    <LangVersion>8.0</LangVersion>
+    <IsPackable>false</IsPackable>
+    <PlatformTarget>x64</PlatformTarget>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="..\Shared\Worker\*.cs" LinkBase="Shared\Worker" />
+    <Compile Include="..\Shared\Tests\*.cs" LinkBase="Shared\Tests" />
+    <!-- The settings are shared, and their own tests are too; the rest of the
+         add-in code needs Excel, which a test run does not have. -->
+    <Compile Include="..\Shared\AddIn\ChemSettings.cs" LinkBase="Shared\AddIn" />
+    <!-- Spill only needs Excel's types, not Excel, so it can be tested here. -->
+    <Compile Include="..\Shared\ExcelDna\Spill.cs" LinkBase="Shared\ExcelDna" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="MSTest" Version="4.5.3" />
+    <PackageReference Include="ExcelDna.Integration" Version="1.9.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+</Project>
