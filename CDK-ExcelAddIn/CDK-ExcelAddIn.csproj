@@ -1,0 +1,171 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+
+  <!--
+    CDK-Excel's ribbon, drawing and SD file import, as an Office add-in.
+
+    This is a VSTO project, so it keeps the old-style project file: the Office tooling
+    needs the project type identifiers below, and there is no SDK-style equivalent.
+  -->
+
+  <PropertyGroup>
+    <ProjectTypeGuids>{BAA0C2D2-18E2-41B9-852F-F413020CAA33};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{0A5F2E17-9C1C-4E0B-9E2C-1E1D3E86B001}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <NoStandardLibraries>false</NoStandardLibraries>
+    <RootNamespace>CDKExcelAddIn</RootNamespace>
+    <AssemblyName>CDK-ExcelAddIn</AssemblyName>
+    <LoadBehavior>3</LoadBehavior>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <DefineConstants>VSTO40</DefineConstants>
+    <LangVersion>8.0</LangVersion>
+    <OfficeApplication>Excel</OfficeApplication>
+
+    <!--
+      The Office manifests are signed with a certificate made on the machine that
+      builds, which .gitignore keeps out of version control. It says nothing about who
+      published the add-in: the installer registers it for the whole machine, and that
+      is what Office trusts. For an add-in people install themselves, put a real
+      code-signing certificate at ManifestKeyFile before building.
+    -->
+    <SignManifests>true</SignManifests>
+    <ManifestKeyFile>CDK-ExcelAddIn_TemporaryKey.pfx</ManifestKeyFile>
+    <GenerateManifests>true</GenerateManifests>
+  </PropertyGroup>
+
+  <Import Project="..\Shared\Versions.props" />
+
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>$(DefineConstants);DEBUG;TRACE</DefineConstants>
+    <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
+  </PropertyGroup>
+
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>$(DefineConstants);TRACE</DefineConstants>
+    <EnableUnmanagedDebugging>false</EnableUnmanagedDebugging>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <WarningLevel>4</WarningLevel>
+    <ErrorReport>prompt</ErrorReport>
+    <FileAlignment>512</FileAlignment>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.Office.Tools.Common.v4.0.Utilities" />
+    <Reference Include="Microsoft.VisualStudio.Tools.Applications.Runtime"><Private>False</Private></Reference>
+    <!--
+      The Visual Studio Tools for Office runtime is a prerequisite of the installer, so
+      these come from the machine rather than from the add-in folder. The Excel and
+      Office interop assemblies are copied in, because Office installed from the Click
+      to Run installer does not put them on the machine.
+    -->
+    <Reference Include="Microsoft.Office.Tools.v4.0.Framework"><Private>False</Private></Reference>
+    <Reference Include="Microsoft.Office.Tools"><Private>False</Private></Reference>
+    <Reference Include="Microsoft.Office.Tools.Common"><Private>False</Private></Reference>
+    <Reference Include="Microsoft.Office.Tools.Excel"><Private>False</Private></Reference>
+    <Reference Include="office" />
+    <Reference Include="Microsoft.Office.Interop.Excel" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <!--
+    The worksheet functions, which this add-in loads when Excel starts. They are built
+    with it and copied beside it, so that a build leaves the two laid out the way the
+    installer lays them out: the add-in looks for the .xll in its own folder.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\CDK-Excel\CDK-Excel.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <Private>false</Private>
+    </ProjectReference>
+  </ItemGroup>
+
+  <Target Name="CopyWorksheetFunctions" AfterTargets="Build">
+    <ItemGroup>
+      <PackedXll Include="$(MSBuildThisFileDirectory)..\CDK-Excel\bin\$(Configuration)\net48\publish\*.xll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PackedXll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <ItemGroup>
+    <Compile Include="ThisAddIn.cs">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="ThisAddIn.Designer.cs">
+      <DependentUpon>ThisAddIn.cs</DependentUpon>
+    </Compile>
+    <None Include="ThisAddIn.Designer.xml">
+      <DependentUpon>ThisAddIn.cs</DependentUpon>
+    </None>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="..\Shared\AddIn\*.cs">
+      <Link>Shared\AddIn\%(Filename)%(Extension)</Link>
+    </Compile>
+    <Compile Include="..\Shared\Worker\*.cs">
+      <Link>Shared\Worker\%(Filename)%(Extension)</Link>
+    </Compile>
+    <None Include="app.config" />
+    <None Include="$(ManifestKeyFile)" />
+  </ItemGroup>
+
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!--
+    The Office tooling. MSBuild gives VSToolsPath a default that points outside the
+    Visual Studio that is running, so the tooling shipped with this Visual Studio is
+    preferred whenever it is there.
+  -->
+  <PropertyGroup>
+    <OfficeToolsPath>$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v$(VisualStudioVersion)\OfficeTools</OfficeToolsPath>
+    <OfficeToolsPath Condition="!Exists('$(OfficeToolsPath)\Microsoft.VisualStudio.Tools.Office.targets')">$(VSToolsPath)\OfficeTools</OfficeToolsPath>
+  </PropertyGroup>
+  <!--
+    Office will not build an add-in whose manifests are unsigned, and its own signing
+    step looks the certificate up by thumbprint, so the thumbprint has to be known
+    before anything else runs.
+  -->
+  <Target Name="EnsureSigningCertificate" BeforeTargets="ResolveKeySource;GenerateApplicationManifest;SignFile;CoreCompile">
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)..\tools\EnsureSigningCertificate.ps1&quot; -Path &quot;$(MSBuildProjectDirectory)\$(ManifestKeyFile)&quot; -Subject &quot;$(AssemblyName)&quot;"
+          ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="ManifestCertificateThumbprint" />
+      <!-- The Office tooling reads this one; the ClickOnce tooling reads the other. -->
+      <Output TaskParameter="ConsoleOutput" PropertyName="CertificateThumbprint" />
+    </Exec>
+  </Target>
+
+  <Import Project="$(OfficeToolsPath)\Microsoft.VisualStudio.Tools.Office.targets" />
+
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{BAA0C2D2-18E2-41B9-852F-F413020CAA33}">
+        <ProjectProperties HostName="Excel" HostPackage="{29A7B9D7-A7F1-4328-8EF0-6B2D1A56B2C1}" OfficeVersion="15.0" VstxVersion="4.0" ApplicationType="Excel" Language="cs" TemplatesPath="" DebugInfoExeName="#Software\Microsoft\Office\Excel\InstallRoot\Path#excel.exe" AddItemTemplatesGuid="{147FB6A7-F239-4523-AE65-B6A4E49B361F}" />
+        <Host Name="Excel" GeneratedCodeNamespace="CDKExcelAddIn" IconIndex="0">
+          <HostItem Name="ThisAddIn" Code="ThisAddIn.cs" CanonicalName="AddIn" CanActivate="false" IconIndex="1" Blueprint="ThisAddIn.Designer.xml" />
+        </Host>
+      </FlavorProperties>
+    </VisualStudio>
+  </ProjectExtensions>
+
+</Project>

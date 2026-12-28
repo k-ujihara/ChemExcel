@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The worksheet functions of CDK-Excel, as an Excel-DNA add-in (.xll).
+
+    The chemistry is done by the Java worker in CDK-Worker; this project is the part
+    Excel loads. It targets .NET Framework because the VSTO add-in beside it must, and
+    the two share the worker client.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>CDKExcel</AssemblyName>
+    <RootNamespace>CDKExcel</RootNamespace>
+    <LangVersion>8.0</LangVersion>
+    <Platforms>AnyCPU</Platforms>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+
+    <!-- Office has been 64-bit by default for years; a 32-bit add-in is not built. -->
+    <ExcelDnaCreate32BitAddIn>false</ExcelDnaCreate32BitAddIn>
+    <ExcelDnaCreate64BitAddIn>true</ExcelDnaCreate64BitAddIn>
+
+    <Company>Kazuya Ujihara</Company>
+    <Product>CDK-Excel</Product>
+    <Description>Cheminformatics worksheet functions for Excel, computed by the Chemistry Development Kit.</Description>
+    <Copyright>Copyright (c) 2018-2026 Kazuya Ujihara</Copyright>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <WorkerName>CDK-Worker</WorkerName>
+  </PropertyGroup>
+  <Import Project="..\tools\Worker.targets" />
+  <Import Project="..\Shared\Versions.props" />
+
+  <ItemGroup>
+    <Compile Include="AddIn.cs" />
+
+    <Compile Include="..\Shared\Worker\*.cs" LinkBase="Shared\Worker" />
+    <Compile Include="..\Shared\ExcelDna\*.cs" LinkBase="Shared\ExcelDna" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="CDK-Excel-AddIn.dna" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="README.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ExcelDna.AddIn" Version="1.9.0" />
+    <PackageReference Include="ExcelDna.Integration" Version="1.9.0" />
+    <PackageReference Include="ExcelDna.IntelliSense" Version="1.9.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+</Project>
