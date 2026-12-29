@@ -805,7 +805,13 @@ def _embed(args):
     parameters = rdDistGeom.ETKDGv3()
     parameters.randomSeed = args.integer(1, 0xF00D)
     if rdDistGeom.EmbedMolecule(molecule, parameters) != 0:
-        raise WorkerError("No 3D coordinates could be generated for this molecule.")
+        # Starting from random places is what works for a large molecule. It is the second
+        # try and not the first, so that whatever embedded before keeps its coordinates.
+        parameters.useRandomCoords = True
+        if rdDistGeom.EmbedMolecule(molecule, parameters) != 0:
+            # An answer and not an error, because a cell shows an error as #VALUE! with no
+            # reason. The add-ins know the mark: see CellText.cs.
+            return "#ERROR: No 3D coordinates could be generated for this molecule."
     # Off by default, so that a sheet built before this argument existed keeps
     # its numbers. Worth turning on for the descriptors that read the geometry:
     # what the distance geometry produces is a starting point, not a structure.

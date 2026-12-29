@@ -31,6 +31,13 @@ namespace ChemExcel.Tests
         }
 
         [TestMethod]
+        public void AWorkerSReasonIsAWarningToo()
+        {
+            Assert.IsTrue(CellText.IsWarning("#ERROR: No 3D coordinates could be generated."));
+            Assert.IsFalse(CellText.IsWarning("C#N"));
+        }
+
+        [TestMethod]
         public void AWarningIsFoundAmongTheArguments()
         {
             string warning = CellText.Fit(new string('1', 40123));

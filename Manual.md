@@ -360,6 +360,13 @@ optional step count and say so rather than returning a geometry that is still mo
 `RDKit_EmbedMolecule` can also settle its own result, with `TRUE` as its third
 argument, which saves a cell.
 
+A large molecule often fails at first, and `RDKit_EmbedMolecule` then tries again from
+random coordinates, which takes about twice as long: some seconds for a few hundred atoms,
+and far longer beyond that. If that fails too, the cell says
+`#ERROR: No 3D coordinates could be generated for this molecule.`, and a function given
+that cell answers with the same text. Like `#TOO LONG`, it is text that `ISERROR` does not
+find; `=LEFT(A1,7)="#ERROR:"` does.
+
 Either MMFF variant can be asked for, as the third argument:
 
 ```

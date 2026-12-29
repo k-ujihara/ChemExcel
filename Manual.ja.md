@@ -251,6 +251,8 @@ RDKit も同じで、`CDK_Generate3D` の代わりに `RDKit_EmbedMolecule` を�
 
 ディスタンスジオメトリーで得られるのは出発点にすぎないので、何かを測る前に最適化してください。`RDKit_MMFFOptimize` は MMFF を、`RDKit_UFFOptimize` は UFF を使います。有機分子には MMFF のほうが適していて、UFF はより多くの元素に対応しています。MMFF が受け付けない分子には、たいてい UFF が使えます。どちらもステップ数を指定できます。収束しなかったときは、途中の構造を返さずにそのことを知らせます。`RDKit_EmbedMolecule` の 3 番目の引数を `TRUE` にすると、最適化まで一度に行うので、セルを 1 つ減らせます。
 
+大きな分子では、最初の試行が失敗することがよくあります。その場合、`RDKit_EmbedMolecule` はランダムな初期座標でやり直すので、時間はおよそ 2 倍になります。数百原子で数秒から十数秒、それより大きいとはるかに長くかかります。それでも失敗すると、セルに `#ERROR: No 3D coordinates could be generated for this molecule.` と表示し、そのセルを渡した関数も同じ文を返します。`#TOO LONG` と同じく文字列なので、`ISERROR` では見つかりません。見つけるには `=LEFT(A1,7)="#ERROR:"` を使います。
+
 MMFF は 2 種類あり、3 番目の引数で選べます。
 
 ```

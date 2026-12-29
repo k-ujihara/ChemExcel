@@ -28,7 +28,7 @@ using System.Globalization;
 namespace ChemExcel.ExcelDna
 {
     /// <summary>
-    /// Keeps an answer that is too long for a cell from being cut short.
+    /// Says in a cell why there is no answer, where Excel would hide the reason.
     /// </summary>
     /// <remarks>
     /// A cell holds 32,767 characters, and Excel drops the rest of a longer answer without
@@ -42,6 +42,9 @@ namespace ChemExcel.ExcelDna
         public const int MaximumLength = 32767;
 
         private const string Mark = "#TOO LONG: ";
+
+        /// <summary>What a worker puts before the reason that it has no answer.</summary>
+        private const string ErrorMark = "#ERROR: ";
 
         /// <summary>The text itself or, when a cell cannot hold it, a warning.</summary>
         public static string Fit(string text)
@@ -58,7 +61,9 @@ namespace ChemExcel.ExcelDna
         /// <summary>Whether this is such a warning rather than an answer.</summary>
         public static bool IsWarning(string text)
         {
-            return text != null && text.StartsWith(Mark, StringComparison.Ordinal);
+            return text != null
+                && (text.StartsWith(Mark, StringComparison.Ordinal)
+                    || text.StartsWith(ErrorMark, StringComparison.Ordinal));
         }
 
         /// <summary>The first such warning among a function's arguments, or null.</summary>

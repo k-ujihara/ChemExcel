@@ -110,6 +110,25 @@ namespace RDKitExcel.Tests
         }
 
         [TestMethod]
+        public void ALargeMoleculeIsEmbeddedAtTheSecondTry()
+        {
+            // Twenty alanines, which embed only from random coordinates.
+            string peptide = string.Concat(Enumerable.Repeat("N[C@@H](C)C(=O)", 20)) + "O";
+
+            var block = worker.Call("RDKit_EmbedMolecule", peptide) as string;
+
+            StringAssert.Contains(block, "M  END");
+        }
+
+        [TestMethod]
+        public void AMoleculeThatCannotBeEmbeddedSaysSo()
+        {
+            // Norbornane with its bridge on opposite faces, which cannot be built.
+            Assert.AreEqual("#ERROR: No 3D coordinates could be generated for this molecule.",
+                worker.Call("RDKit_EmbedMolecule", "C1C[C@@H]2CC[C@@H]1C2"));
+        }
+
+        [TestMethod]
         public void ADescriptorIsComputed()
         {
             double logP = Convert.ToDouble(worker.Call("RDKit_MolLogP", "c1ccccc1C"));
