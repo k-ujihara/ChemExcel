@@ -75,9 +75,10 @@ ChemExcel is under the MIT licence; see [LICENSE](LICENSE). That is not the whol
 anyone redistributing an installer, because each one carries a toolkit and the runtime
 it needs with it, under their own terms: the Chemistry Development Kit is LGPL, OPSIN
 is MIT, Gson is Apache 2.0, RDKit is BSD 3-clause, and the Java and Python runtimes
-come with licences of their own again. Check them before you hand an `.msi` to anyone.
-
-What RDKit-Web passes on is in
-[THIRD-PARTY.txt](RDKit-Web/licenses/THIRD-PARTY.txt).
+come with licences of their own again. The licences of the parts are listed in a
+`THIRD-PARTY.txt` for each add-in, which its installer also puts beside the worker:
+[CDK-Excel](CDK-Worker/licenses/THIRD-PARTY.txt),
+[RDKit-Excel](RDKit-Worker/licenses/THIRD-PARTY.txt) and
+[RDKit-Web](RDKit-Web/licenses/THIRD-PARTY.txt).
 
 Copyright (c) 2018-2026 Kazuya Ujihara

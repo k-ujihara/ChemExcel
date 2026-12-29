@@ -23,6 +23,8 @@
     <WorkerInput Include="$(WorkerDirectory)\requirements.txt" Condition="Exists('$(WorkerDirectory)\requirements.txt')" />
     <WorkerInput Include="$(WorkerDirectory)\src\**\*.java" />
     <WorkerInput Include="$(WorkerDirectory)\*.py" />
+    <WorkerInput Include="$(WorkerDirectory)\licenses\*" />
+    <WorkerInput Include="$(MSBuildThisFileDirectory)..\LICENSE" />
     <WorkerInput Include="$(MSBuildThisFileDirectory)Download.ps1" />
   </ItemGroup>
 

@@ -63,8 +63,6 @@ CDK-Excel と RDKit-Excel は一緒にインストールできます。上のス
 
 ## ライセンス
 
-ChemExcel のライセンスは MIT です。[LICENSE](LICENSE) を参照してください。ただし、インストーラーを再配布する場合はこれだけでは済みません。インストーラーにはツールキットと実行環境が含まれていて、それぞれに別のライセンスがあります。Chemistry Development Kit は LGPL、OPSIN は MIT、Gson は Apache 2.0、RDKit は BSD 3-clause で、Java と Python の実行環境にもそれぞれのライセンスがあります。`.msi` を人に渡す前に確認してください。
-
-RDKit-Web に含まれるもののライセンスは [THIRD-PARTY.txt](RDKit-Web/licenses/THIRD-PARTY.txt) にあります。
+ChemExcel は MIT ライセンスです。[LICENSE](LICENSE) を見てください。ただし、インストーラーを再配布する場合は、それだけでは済みません。インストーラーにはツールキットとその実行環境が入っていて、それぞれに別のライセンスがあるからです。Chemistry Development Kit は LGPL、OPSIN は MIT、Gson は Apache 2.0、RDKit は BSD 3-clause で、Java と Python の実行環境にもそれぞれのライセンスがあります。部品のライセンスは、アドインごとの `THIRD-PARTY.txt` にまとめてあり、インストーラーもワーカーの隣に同じものを置きます。[CDK-Excel](CDK-Worker/licenses/THIRD-PARTY.txt)、[RDKit-Excel](RDKit-Worker/licenses/THIRD-PARTY.txt)、[RDKit-Web](RDKit-Web/licenses/THIRD-PARTY.txt) の 3 つです。
 
 Copyright (c) 2018-2026 Kazuya Ujihara

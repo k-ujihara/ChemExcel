@@ -3,6 +3,7 @@
 #   dist\cdk-worker.jar   the worker
 #   dist\lib\*.jar        CDK, OPSIN and their dependencies
 #   dist\jre\             minimal Java runtime made by jlink
+#   dist\licenses\        the licences of all of these, which the installer passes on
 #
 # JDK and Maven are downloaded into CDK-Worker\.tools; nothing is installed on the system.
 # Visual Studio runs this script automatically when the worker is missing or out of date.
@@ -42,6 +43,13 @@ Invoke-Native "$maven\bin\mvn.cmd" @('-B', '-q', '-f', "$PSScriptRoot\pom.xml", 
 if (Test-Path "$dist\lib") { Remove-Item -Recurse -Force "$dist\lib" }
 Copy-Item -Recurse "$PSScriptRoot\target\lib" "$dist\lib"
 Copy-Item "$PSScriptRoot\target\cdk-worker.jar" "$dist\cdk-worker.jar"
+
+# The installer hands these libraries on, so each has to come with its licence. One that
+# THIRD-PARTY.txt does not name is new, or a new version: look its licence up and add it.
+$notices = Get-Content -Encoding UTF8 "$PSScriptRoot\licenses\THIRD-PARTY.txt" | ForEach-Object { $_.Trim() }
+$unnamed = Get-ChildItem "$dist\lib" -Filter *.jar | Where-Object { $notices -notcontains "- $($_.Name)" }
+if ($unnamed) { throw "CDK-Worker\licenses\THIRD-PARTY.txt does not name: $($unnamed.Name -join ', ')" }
+Copy-Licenses "$PSScriptRoot\licenses" $dist
 
 # The worker is the only place a worksheet function is declared. Ask it what it offers,
 # and keep the answer beside it: the add-in embeds this and registers exactly that list.

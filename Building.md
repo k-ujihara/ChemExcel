@@ -26,6 +26,11 @@ pip builds together with the SHA-256 each download is checked against;
 `CDK-Worker\pom.xml` names the Java libraries; and `RDKit-Worker\requirements.txt`
 names the Python ones. Change it there and rebuild.
 
+The installers pass all of this on, so its licences go with it, in the
+`licenses\THIRD-PARTY.txt` of each worker. Bring that file up to date whenever a version
+changes. For the Java libraries the build checks it, and stops at a `.jar` the file does
+not name; for the Python side nothing does.
+
 | | Version | In the installer |
 | ---- | ---- | ---- |
 | [Eclipse Temurin JDK](https://adoptium.net/) | 21.0.13.1+2 (LTS), x64 | No: only the runtime `jlink` cuts from it, 50 MB |
