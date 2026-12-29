@@ -211,7 +211,7 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    call["呼び出しが届く"]
+    request["呼び出しが届く"]
     running{"ワーカーは<br/>動いている?"}
     start["起動する<br/>約 1 秒"]
     ask["問い合わせる"]
@@ -220,7 +220,7 @@ flowchart TB
     dead["何が起きたかを記録し、<br/>プロセスを破棄する"]
     na["セルにエラー"]
 
-    call --> running
+    request --> running
     running -->|いいえ| start --> ask
     running -->|はい| ask
     ask --> ok

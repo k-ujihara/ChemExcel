@@ -287,7 +287,7 @@ When things go wrong
 
 ```mermaid
 flowchart TB
-    call["a call arrives"]
+    request["a call arrives"]
     running{"worker<br/>running?"}
     start["start it<br/>~1 s"]
     ask["ask it"]
@@ -296,7 +296,7 @@ flowchart TB
     dead["note what happened,<br/>drop the process"]
     na["an error in the cell"]
 
-    call --> running
+    request --> running
     running -->|no| start --> ask
     running -->|yes| ask
     ask --> ok
