@@ -14,6 +14,8 @@ Web アドインのビルドと公開は別になっています。[RDKit-Web/RE
 
 バージョンはすべて固定していて、書いてある場所は 3 つです。JDK、Maven、Python、pip は、ダウンロードの検証に使う SHA-256 とともに `setup.ps1` にあります。Java のライブラリは `CDK-Worker\pom.xml`、Python のパッケージは `RDKit-Worker\requirements.txt` にあります。変えるときは、そこを書き換えてビルドし直します。
 
+インストーラーはこれらをすべて配布するので、ライセンスも一緒に入れます。置き場所は、それぞれのワーカーの `licenses\THIRD-PARTY.txt` です。版を変えたときは、このファイルも更新してください。Java のライブラリはビルド時に確認し、ファイルに載っていない `.jar` があるとビルドを止めます。Python 側にはこの確認はありません。
+
 | | バージョン | インストーラーに入るか |
 | ---- | ---- | ---- |
 | [Eclipse Temurin JDK](https://adoptium.net/) | 21.0.13.1+2 (LTS)、x64 | 入らない。`jlink` で切り出した実行環境(50 MB)だけが入る |

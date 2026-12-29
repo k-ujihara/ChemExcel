@@ -42,3 +42,10 @@ function Invoke-Native([string]$File, [string[]]$Arguments) {
     & $File @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$File failed with exit code $LASTEXITCODE." }
 }
+
+# Lays the licences beside a worker: those of its parts, and that of ChemExcel itself.
+function Copy-Licenses([string]$Source, [string]$Dist) {
+    New-Item -ItemType Directory -Force "$Dist\licenses" | Out-Null
+    Copy-Item "$Source\*" "$Dist\licenses"
+    Copy-Item "$PSScriptRoot\..\LICENSE" "$Dist\licenses\LICENSE"
+}

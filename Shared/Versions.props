@@ -12,4 +12,12 @@
     <FileVersion>$(ChemExcelVersion).0</FileVersion>
   </PropertyGroup>
 
+  <!--
+    Keeps the path of the folder a build ran in, and with it the name of whoever ran it,
+    out of the assemblies.
+  -->
+  <PropertyGroup>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=ChemExcel</PathMap>
+  </PropertyGroup>
+
 </Project>
