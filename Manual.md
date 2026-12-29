@@ -35,7 +35,7 @@ They need 64-bit Windows, Excel in its 64-bit or its 32-bit version, and the
 The installer checks for 64-bit Windows and the Office runtime, and stops with a message rather than installing
 something that could not work; the Office runtime has to be installed from Microsoft
 first, and then the installer run again. The same installer serves both versions of
-Excel. The add-ins have not been tried in a 32-bit Excel yet.
+Excel.
 
 To turn one off without uninstalling it, go to **File** → **Options** → **Add-ins** →
 **Manage: COM Add-ins** → **Go…** and clear its box. To remove it, use **Installed

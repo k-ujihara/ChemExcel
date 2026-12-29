@@ -24,7 +24,7 @@
 
 `CDK-Excel.msi` か `RDKit-Excel.msi`、または両方を実行して、Excel を起動します。コンピューター全体へのインストールになるので、管理者権限が必要です。2 つのインストーラーはリポジトリをビルドして作ります。できる場所は [Building.ja.md](Building.ja.md) にあります。
 
-必要なのは、64 ビット版の Windows、Excel(64 ビット版または 32 ビット版)、そして [Microsoft Visual Studio 2010 Tools for Office Runtime](https://learn.microsoft.com/en-us/visualstudio/vsto/visual-studio-tools-for-office-runtime-installation-scenarios) です。Windows のビット数と Office Runtime の有無はインストーラーが確認し、足りなければメッセージを出して中止します。Office Runtime は先に Microsoft から入手してインストールし、その後でインストーラーをもう一度実行してください。どちらの Excel でも、使うインストーラーは同じです。32 ビット版の Excel での動作は、まだ試していません。
+必要なのは、64 ビット版の Windows、Excel(64 ビット版または 32 ビット版)、そして [Microsoft Visual Studio 2010 Tools for Office Runtime](https://learn.microsoft.com/en-us/visualstudio/vsto/visual-studio-tools-for-office-runtime-installation-scenarios) です。Windows のビット数と Office Runtime の有無はインストーラーが確認し、足りなければメッセージを出して中止します。Office Runtime は先に Microsoft から入手してインストールし、その後でインストーラーをもう一度実行してください。どちらの Excel でも、使うインストーラーは同じです。
 
 アンインストールせずに無効にするには、**ファイル** → **オプション** → **アドイン** → **管理: COM アドイン** → **設定…** でチェックを外します。削除するには、Windows の設定の **インストールされているアプリ** を使います。ワークシート関数とツールキットも一緒に削除されます。
 
