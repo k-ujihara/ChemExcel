@@ -1,6 +1,8 @@
 RDKit-Web: RDKit in Excel without installing it
 ===============================================
 
+English | [日本語](README.ja.md)
+
 An Office web add-in that runs [RDKit.js](https://github.com/rdkit/rdkit-js) in the browser
 Excel carries. Molecules never leave the machine: the server only hands out the files.
 
