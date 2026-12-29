@@ -40,6 +40,30 @@ namespace ChemExcel.AddIn
             return cell.Value2 as string ?? Convert.ToString(cell.Text);
         }
 
+        /// <summary>The cells of a sheet whose function ran out of time, or null.</summary>
+        public static Excel.Range OutOfTimeCells(Excel.Application application, Excel.Worksheet sheet)
+        {
+            Excel.Range used = sheet.UsedRange;
+            Excel.Range found = used.Find(ChemExcel.ExcelDna.CellText.OutOfTime,
+                LookIn: Excel.XlFindLookIn.xlValues, LookAt: Excel.XlLookAt.xlPart);
+            Excel.Range all = null;
+            string first = found?.Address;
+            while (found != null)
+            {
+                if ((bool)found.HasFormula
+                    && ChemExcel.ExcelDna.CellText.IsOutOfTime(found.Value2 as string))
+                {
+                    all = all == null ? found : application.Union(all, found);
+                }
+                found = used.FindNext(found);
+                if (found?.Address == first)
+                {
+                    break;
+                }
+            }
+            return all;
+        }
+
         /// <summary>
         /// The cells of <paramref name="range"/> that have something in them.
         /// </summary>

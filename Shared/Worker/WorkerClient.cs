@@ -90,11 +90,25 @@ namespace ChemExcel.Worker
         /// </exception>
         public object Call(string function, params object[] arguments)
         {
+            return CallWithin(Timeout.InfiniteTimeSpan, function, arguments);
+        }
+
+        /// <summary>
+        /// The same as <see cref="Call"/>, but gives up after <paramref name="limit"/>.
+        /// </summary>
+        /// <remarks>
+        /// A toolkit in the middle of a calculation cannot be asked to stop, so its process
+        /// is ended, and the next call starts another. Neither waiting for another call to
+        /// finish nor starting the worker counts towards the limit.
+        /// </remarks>
+        /// <exception cref="WorkerTimeoutException">There was no answer in time.</exception>
+        public object CallWithin(TimeSpan limit, string function, params object[] arguments)
+        {
             lock (gate)
             {
                 try
                 {
-                    return CallLocked(function, arguments);
+                    return CallLocked(function, arguments, limit);
                 }
                 catch (WorkerException e)
                 {
@@ -113,7 +127,7 @@ namespace ChemExcel.Worker
             }
         }
 
-        private object CallLocked(string function, object[] arguments)
+        private object CallLocked(string function, object[] arguments, TimeSpan limit)
         {
             EnsureStarted();
 
@@ -125,11 +139,29 @@ namespace ChemExcel.Worker
                 ["args"] = ToJsonArguments(arguments),
             };
 
-            requests.Write(request.ToString(Formatting.None));
-            requests.Write('\n');
-            requests.Flush();
+            string line;
+            using (var deadline = new Deadline(process, limit))
+            {
+                try
+                {
+                    requests.Write(request.ToString(Formatting.None));
+                    requests.Write('\n');
+                    requests.Flush();
 
-            string line = replies.ReadLine();
+                    line = replies.ReadLine();
+                }
+                catch (IOException) when (deadline.HasPassed)
+                {
+                    line = null;
+                }
+
+                if (!deadline.Meet())
+                {
+                    Stop();
+                    throw new WorkerTimeoutException(string.Format(CultureInfo.InvariantCulture,
+                        "{0} was stopped after {1:0.###} seconds.", function, limit.TotalSeconds));
+                }
+            }
             if (line == null)
             {
                 Stop();
@@ -274,7 +306,7 @@ namespace ChemExcel.Worker
             object answer;
             try
             {
-                answer = CallLocked("$ping", new object[0]);
+                answer = CallLocked("$ping", new object[0], Timeout.InfiniteTimeSpan);
             }
             catch (Exception e)
             {
@@ -333,6 +365,61 @@ namespace ChemExcel.Worker
             finally
             {
                 stopping.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Ends a process that has not answered in time, which is what brings back the
+        /// thread that is waiting to read from it.
+        /// </summary>
+        private sealed class Deadline : IDisposable
+        {
+            private const int Waiting = 0;
+            private const int Met = 1;
+            private const int Passed = 2;
+
+            private readonly Process process;
+            private readonly Timer timer;
+            private int state = Waiting;
+
+            public Deadline(Process process, TimeSpan limit)
+            {
+                this.process = process;
+                timer = new Timer(Pass, null, limit, Timeout.InfiniteTimeSpan);
+            }
+
+            public bool HasPassed => Volatile.Read(ref state) == Passed;
+
+            /// <summary>
+            /// Says that the answer has come. False when it came too late: an answer and
+            /// the deadline can arrive together, and only one of them may win, or the
+            /// next call would be sent to a process that is being ended.
+            /// </summary>
+            public bool Meet()
+            {
+                return Interlocked.CompareExchange(ref state, Met, Waiting) == Waiting;
+            }
+
+            private void Pass(object unused)
+            {
+                if (Interlocked.CompareExchange(ref state, Passed, Waiting) != Waiting)
+                {
+                    return;
+                }
+                try
+                {
+                    process.Kill();
+                }
+                catch (Exception e)
+                {
+                    // It ended by itself in the meantime.
+                    Trace.WriteLine($"A worker that ran out of time could not be ended: {e.Message}");
+                }
+            }
+
+            public void Dispose()
+            {
+                timer.Dispose();
             }
         }
 

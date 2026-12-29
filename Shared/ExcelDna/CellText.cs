@@ -58,12 +58,28 @@ namespace ChemExcel.ExcelDna
                 + MaximumLength.ToString("N0", CultureInfo.InvariantCulture);
         }
 
+        /// <summary>The text that gives a reason for having no answer.</summary>
+        public static string Error(string reason)
+        {
+            return ErrorMark + reason;
+        }
+
         /// <summary>Whether this is such a warning rather than an answer.</summary>
         public static bool IsWarning(string text)
         {
             return text != null
                 && (text.StartsWith(Mark, StringComparison.Ordinal)
                     || text.StartsWith(ErrorMark, StringComparison.Ordinal));
+        }
+
+        /// <summary>The words by which a cell that ran out of time is recognised.</summary>
+        public const string OutOfTime = " was stopped after ";
+
+        /// <summary>Whether this says that a function ran out of time.</summary>
+        public static bool IsOutOfTime(string text)
+        {
+            return text != null && text.StartsWith(ErrorMark, StringComparison.Ordinal)
+                && text.Contains(OutOfTime);
         }
 
         /// <summary>The first such warning among a function's arguments, or null.</summary>

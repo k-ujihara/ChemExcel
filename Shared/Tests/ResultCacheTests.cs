@@ -29,6 +29,25 @@ namespace ChemExcel.Tests
         }
 
         [TestMethod]
+        public void OnlyTheUnwantedAnswersAreForgotten()
+        {
+            var cache = new ResultCache();
+            cache.Get("Slow", null, () => "stopped");
+            long one = cache.Bytes;
+            cache.Get("Quick", null, () => 1.0);
+            cache.Get("None", null, () => null);
+
+            cache.Forget(answer => answer is string);
+
+            Assert.AreEqual(2, cache.Count);
+            Assert.AreEqual("again", cache.Get("Slow", null, () => "again"));
+            Assert.AreEqual(1.0, cache.Get("Quick", null, () => 2.0));
+            cache.Forget(answer => true);
+            Assert.AreEqual(0L, cache.Bytes);
+            Assert.IsTrue(one > 0);
+        }
+
+        [TestMethod]
         public void DifferentArgumentsAreDifferentAnswers()
         {
             var cache = new ResultCache();

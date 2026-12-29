@@ -123,6 +123,14 @@ in: `%LOCALAPPDATA%\CDK-Excel\log.txt` or `%LOCALAPPDATA%\RDKit-Excel\log.txt`. 
 preferences sit beside them, in `%APPDATA%\CDK-Excel\settings.json` and its RDKit
 counterpart; deleting one returns that add-in to its defaults.
 
+A function that has not answered after 10 seconds is stopped, and its cell says so:
+`#ERROR: RDKit_EmbedMolecule was stopped after 10 seconds.` The other cells are calculated
+as usual. To allow more or less time, press **Preferences** on the ribbon and change
+**Seconds allowed per function**; 0 means no limit. It takes effect at once, and the
+add-in offers to calculate the cells of the sheet that ran out of time again. CDK-Excel and
+RDKit-Excel each have their own limit. Until the limit is changed or Excel is closed, the
+answer is remembered, so recalculating the sheet neither waits nor tries again.
+
 ## Putting molecules into one form
 
 Two cells can hold the same substance drawn unalike — as a salt or as its acid,
@@ -362,7 +370,8 @@ argument, which saves a cell.
 
 A large molecule often fails at first, and `RDKit_EmbedMolecule` then tries again from
 random coordinates, which takes about twice as long: some seconds for a few hundred atoms,
-and far longer beyond that. If that fails too, the cell says
+and far longer beyond that. That can be more than the ten seconds a function is given,
+which [can be changed](#when-something-is-wrong). If the second try fails too, the cell says
 `#ERROR: No 3D coordinates could be generated for this molecule.`, and a function given
 that cell answers with the same text. Like `#TOO LONG`, it is text that `ISERROR` does not
 find; `=LEFT(A1,7)="#ERROR:"` does.
@@ -409,7 +418,7 @@ picture on the sheet again from what its cell says now, which is what to press a
 editing the cells or changing the settings. **Hide** puts the pictures out of sight
 and **Show** brings them back, neither of them deleting anything.
 
-**Preferences** chooses the image format and the colours. There is no longer a toolkit
+**Preferences** chooses the image format and the colours, and how long a function may take. There is no longer a toolkit
 to choose: CDK-Excel draws with CDK and RDKit-Excel with RDKit, which is the point of
 their being separate.
 

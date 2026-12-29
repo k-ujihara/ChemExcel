@@ -30,7 +30,8 @@ using System.Linq;
 namespace ChemExcel.AddIn
 {
     /// <summary>
-    /// What the person has chosen: how structures are drawn, and in what format.
+    /// What the person has chosen: how structures are drawn, in what format, and how long
+    /// a calculation may take.
     /// </summary>
     /// <remarks>
     /// Each add-in keeps its own file under the user's application data, named after the
@@ -77,6 +78,26 @@ namespace ChemExcel.AddIn
         /// </summary>
         [JsonProperty("minimumEdgePixels")]
         public int MinimumEdgePixels { get; set; } = 300;
+
+        /// <summary>What a worksheet function is allowed when nobody says otherwise.</summary>
+        public const int DefaultCalculationSeconds = 10;
+
+        /// <summary>The longest limit that can be set, a day.</summary>
+        public const int MaximumCalculationSeconds = 86400;
+
+        /// <summary>
+        /// How many seconds a worksheet function may take before it is stopped, or 0 for as
+        /// long as it needs. Excel cannot be used while a function runs, so without a limit
+        /// one molecule that is far too large holds up the whole workbook.
+        /// </summary>
+        [JsonProperty("calculationTimeoutSeconds")]
+        public int CalculationTimeoutSeconds { get; set; } = DefaultCalculationSeconds;
+
+        /// <summary>The same as a length of time, infinite when there is no limit.</summary>
+        [JsonIgnore]
+        public TimeSpan CalculationLimit => CalculationTimeoutSeconds == 0
+            ? System.Threading.Timeout.InfiniteTimeSpan
+            : TimeSpan.FromSeconds(CalculationTimeoutSeconds);
 
         /// <summary>The atom colours: "Color", "Black", "White", "Cob" or "Nob".</summary>
         [JsonIgnore]
@@ -129,6 +150,10 @@ namespace ChemExcel.AddIn
             {
                 settings.MinimumEdgePixels = 300;
             }
+            if (settings.CalculationTimeoutSeconds < 0 || settings.CalculationTimeoutSeconds > MaximumCalculationSeconds)
+            {
+                settings.CalculationTimeoutSeconds = DefaultCalculationSeconds;
+            }
             return settings;
         }
 
@@ -151,6 +176,17 @@ namespace ChemExcel.AddIn
             ColoringStyle = ColoringStyles[0];
             ImageType = ImageTypes[0];
             MinimumEdgePixels = 300;
+            CalculationTimeoutSeconds = DefaultCalculationSeconds;
+        }
+
+        /// <summary>
+        /// When a product's settings were last saved, so that the half of the application
+        /// that did not change them can tell that they have changed.
+        /// </summary>
+        public static DateTime LastSaved(string productName)
+        {
+            // A file that is not there has a date too, long ago.
+            return File.GetLastWriteTimeUtc(PathFor(productName));
         }
 
         private static string PathFor(string productName)

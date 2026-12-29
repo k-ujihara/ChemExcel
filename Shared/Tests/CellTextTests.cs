@@ -34,7 +34,16 @@ namespace ChemExcel.Tests
         public void AWorkerSReasonIsAWarningToo()
         {
             Assert.IsTrue(CellText.IsWarning("#ERROR: No 3D coordinates could be generated."));
+            Assert.IsTrue(CellText.IsWarning(CellText.Error("It took too long.")));
             Assert.IsFalse(CellText.IsWarning("C#N"));
+        }
+
+        [TestMethod]
+        public void RunningOutOfTimeIsToldApartFromOtherReasons()
+        {
+            Assert.IsTrue(CellText.IsOutOfTime("#ERROR: RDKit_EmbedMolecule was stopped after 10 seconds."));
+            Assert.IsFalse(CellText.IsOutOfTime("#ERROR: No 3D coordinates could be generated for this molecule."));
+            Assert.IsFalse(CellText.IsOutOfTime("The bus was stopped after 10 seconds."));
         }
 
         [TestMethod]

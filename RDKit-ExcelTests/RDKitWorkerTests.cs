@@ -129,6 +129,18 @@ namespace RDKitExcel.Tests
         }
 
         [TestMethod]
+        public void ACallThatTakesTooLongIsStoppedAndTheNextOneIsAnswered()
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var stopped = Assert.ThrowsExactly<WorkerTimeoutException>(() =>
+                worker.CallWithin(TimeSpan.FromSeconds(1), "RDKit_EmbedMolecule", new string('C', 700)));
+
+            Assert.AreEqual("RDKit_EmbedMolecule was stopped after 1 seconds.", stopped.Message);
+            Assert.IsTrue(watch.Elapsed < TimeSpan.FromSeconds(20));
+            Assert.AreEqual(46.07, Convert.ToDouble(worker.Call("RDKit_MolWt", "CCO")), 0.01);
+        }
+
+        [TestMethod]
         public void ADescriptorIsComputed()
         {
             double logP = Convert.ToDouble(worker.Call("RDKit_MolLogP", "c1ccccc1C"));

@@ -137,6 +137,26 @@ namespace ChemExcel.Worker
             }
         }
 
+        /// <summary>Forgets the answers that <paramref name="unwanted"/> picks out.</summary>
+        public void Forget(Predicate<object> unwanted)
+        {
+            lock (gate)
+            {
+                LinkedListNode<Entry> node = order.First;
+                while (node != null)
+                {
+                    LinkedListNode<Entry> next = node.Next;
+                    if (unwanted(node.Value.Value))
+                    {
+                        bytes -= node.Value.Bytes;
+                        index.Remove(node.Value.Key);
+                        order.Remove(node);
+                    }
+                    node = next;
+                }
+            }
+        }
+
         /// <summary>
         /// The remembered answer, or what <paramref name="compute"/> returns.
         /// A refusal is remembered too: the same input will be refused again.

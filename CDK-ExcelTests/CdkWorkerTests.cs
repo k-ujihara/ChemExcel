@@ -111,6 +111,18 @@ namespace CDKExcel.Tests
         }
 
         [TestMethod]
+        public void ACallThatTakesTooLongIsStoppedAndTheNextOneIsAnswered()
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var stopped = Assert.ThrowsExactly<WorkerTimeoutException>(() =>
+                worker.CallWithin(TimeSpan.FromSeconds(1), "CDK_Generate3D", new string('C', 700)));
+
+            Assert.AreEqual("CDK_Generate3D was stopped after 1 seconds.", stopped.Message);
+            Assert.IsTrue(watch.Elapsed < TimeSpan.FromSeconds(20));
+            Assert.AreEqual(46.07, Convert.ToDouble(worker.Call("CDK_MolecularWeight", "CCO")), 0.01);
+        }
+
+        [TestMethod]
         public void ADescriptorIsComputed()
         {
             // Toluene. CDK's own value, which has not moved for many releases.
