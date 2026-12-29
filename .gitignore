@@ -278,3 +278,8 @@ RDKit-Worker/dist/
 # Intermediate data for the generated function reference
 tools/docs/*.json
 __pycache__/
+
+# The web add-in: RDKit.js, and a certificate and its key, all made by setup.ps1
+RDKit-Web/.tools/
+RDKit-Web/lib/
+RDKit-Web/.dev/

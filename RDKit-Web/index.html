@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RDKit for Excel</title>
+  <meta name="description" content="An Excel add-in with RDKit worksheet functions, and structures as cell values.">
+  <link rel="alternate" hreflang="en" href="./">
+  <link rel="alternate" hreflang="ja" href="ja.html">
+  <link rel="icon" href="assets/icon-32.png">
+  <link rel="stylesheet" href="assets/page.css">
+</head>
+<body>
+<h1>RDKit for Excel</h1>
+<p>English | <a href="ja.html" lang="ja" hreflang="ja">日本語</a></p>
+
+<p>An Excel add-in with <a href="https://www.rdkit.org">RDKit</a> worksheet functions, which shows
+structures as the values of cells. Everything is calculated inside Excel: molecules are not sent anywhere.</p>
+<table>
+  <tr><th>Formula</th><th>Answer</th></tr>
+  <tr><td><code>=RDKIT.STRUCTURE("c1ccccc1C")</code></td><td>The structure, as a picture in the cell</td></tr>
+  <tr><td><code>=RDKIT.MOLLOGP(A1)</code></td><td>The Crippen logP of the molecule in A1</td></tr>
+  <tr><td><code>=RDKIT.TPSA(A1)</code></td><td>Its topological polar surface area</td></tr>
+</table>
+<h2>Install</h2>
+<p>For Excel for Windows with Microsoft 365. It needs no administrator.</p>
+<p><a class="download" href="RDKit-for-Excel.zip">Download RDKit-for-Excel.zip</a></p>
+<ol>
+  <li>Extract all of the zip file.</li>
+  <li>Double-click <code>register.cmd</code>.</li>
+  <li>Start Excel again and choose <b>Home</b> &gt; <b>Add-ins</b> &gt; <b>RDKit for Excel</b>. This is needed only once.</li>
+  <li>Enter <code>=RDKIT.STRUCTURE("c1ccccc1C")</code>. A picture of toluene appears.</li>
+</ol>
+<p>To remove it, double-click <code>unregister.cmd</code> and start Excel again.</p>
+<p>Pictures in cells rely on a preview feature of Excel, and may not appear in every version.</p>
+
+<footer>
+  <a href="https://github.com/k-ujihara/ChemExcel">Source</a> |
+  <a href="LICENSE">Licence</a> |
+  <a href="licenses/THIRD-PARTY.txt">Licences of RDKit.js and its parts</a><br>
+  Portions of this software are copyright © 2024 The FreeType Project (www.freetype.org). All rights reserved.
+</footer>
+</body>
+</html>
