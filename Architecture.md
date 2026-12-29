@@ -214,9 +214,9 @@ needs.
 It is a ceiling, not a reservation. It starts at nothing and grows only as it is
 used: the 40,000-formula sheet above was holding 10.7 KB.
 
-That 64-bit Excel has room is permission, not a reason. A 32-bit Excel has only a
-few gigabytes of addresses for everything it does, so there the budget is **32 MB**
-for each add-in: about 200,000 plain descriptor answers, or about 2,900 geometries.
+That 64-bit Excel has room is permission, not a reason. The budget is the same in a
+32-bit Excel, which has only a few gigabytes of addresses for everything it does:
+with both add-ins in use, the caches may take up to 256 MB of them.
 
 ### What the cache saves a cell
 

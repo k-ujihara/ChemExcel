@@ -51,14 +51,11 @@ namespace ChemExcel.Worker
     {
         /// <summary>What the cache may hold, in bytes, when nobody says otherwise.</summary>
         /// <remarks>
-        /// <para>In a 64-bit Excel, enough for about 800,000 plain descriptor answers, or
-        /// about 11,000 geometry optimisations. Beside Excel itself and a worker or two,
-        /// it is a size that nobody has to think about.</para>
-        /// <para>A 32-bit Excel has a few gigabytes of addresses for everything it does,
-        /// so there the cache is allowed a quarter of that.</para>
+        /// Enough for about 800,000 plain descriptor answers, or about 11,000 geometry
+        /// optimisations. Beside Excel itself and a worker or two, it is a size that
+        /// nobody has to think about.
         /// </remarks>
-        public static long DefaultBudget =>
-            (Environment.Is64BitProcess ? 128L : 32L) * 1024 * 1024;
+        public const long DefaultBudget = 128L * 1024 * 1024;
 
         /// <summary>
         /// Roughly what one entry costs beyond its text: the dictionary slot, the list
@@ -79,12 +76,7 @@ namespace ChemExcel.Worker
         private long bytes;
         private long dropped;
 
-        public ResultCache()
-            : this(DefaultBudget)
-        {
-        }
-
-        public ResultCache(long budget)
+        public ResultCache(long budget = DefaultBudget)
         {
             if (budget <= 0)
             {

@@ -73,14 +73,6 @@ namespace ChemExcel.Tests
         }
 
         [TestMethod]
-        public void A32BitExcelIsAskedForLessMemory()
-        {
-            long megabytes = IntPtr.Size == 8 ? 128 : 32;
-
-            Assert.AreEqual(megabytes * 1024 * 1024, new ResultCache().Budget);
-        }
-
-        [TestMethod]
         public void TheLimitIsOnSizeRatherThanOnHowManyAnswers()
         {
             // The point of the whole thing: half a million molecular weights is
