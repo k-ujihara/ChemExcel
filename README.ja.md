@@ -58,6 +58,7 @@ CDK-Excel と RDKit-Excel は一緒にインストールできます。上のス
 | [CDK-Functions.md](CDK-Functions.md)、[RDKit-Functions.md](RDKit-Functions.md) | すべての関数と結果の例(英語) |
 | [Building.ja.md](Building.ja.md) | デスクトップ版アドインとインストーラーのビルド |
 | [Architecture.ja.md](Architecture.ja.md) | デスクトップ版アドインの仕組みと、その理由 |
+| [RDKit-Web/Architecture.ja.md](RDKit-Web/Architecture.ja.md) | Web アドインの仕組みと、その理由 |
 | [TODO.md](TODO.md) | まだ実装していないこと(英語) |
 
 ## ライセンス

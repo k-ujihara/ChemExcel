@@ -2,7 +2,7 @@
 
 [English](Architecture.md) | 日本語
 
-CDK-Excel と RDKit-Excel は、化学ツールキットをワークシート関数として使えるようにする 2 つの Excel アドインです。このページでは、その構成と理由を説明します。関数の内容は [CDK-Functions.md](CDK-Functions.md) と [RDKit-Functions.md](RDKit-Functions.md)(どちらも英語)にあります。
+CDK-Excel と RDKit-Excel は、化学ツールキットをワークシート関数として使えるようにする 2 つの Excel アドインです。このページでは、その構成と理由を説明します。関数の内容は [CDK-Functions.md](CDK-Functions.md) と [RDKit-Functions.md](RDKit-Functions.md)(どちらも英語)にあります。Web アドインは作りが違い、[RDKit-Web/Architecture.ja.md](RDKit-Web/Architecture.ja.md) で説明しています。
 
 ## 全体の形
 

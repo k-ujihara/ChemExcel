@@ -2,7 +2,7 @@
 
 [English](README.md) | 日本語
 
-Excel に組み込まれたブラウザーで [RDKit.js](https://github.com/rdkit/rdkit-js) を動かす Office Web アドインです。分子のデータがコンピューターの外に出ることはありません。サーバーはファイルを配るだけです。
+Excel に組み込まれたブラウザーで [RDKit.js](https://github.com/rdkit/rdkit-js) を動かす Office Web アドインです。分子のデータがコンピューターの外に出ることはありません。サーバーはファイルを配るだけです。仕組みは [Architecture.ja.md](Architecture.ja.md) で説明しています。
 
 | 数式 | 結果 |
 | ---- | ---- |
@@ -63,6 +63,21 @@ PowerShell 7 が必要です。また、`RDKit-Worker\setup.ps1` を一度実行
    - 組織の全員に配る場合は、管理者が Microsoft 365 管理センターの **統合アプリ** で `publish\manifest.xml` を追加します。
    - Windows を使う数人に配る場合は、そのアドレスの `RDKit-for-Excel.zip` へのリンクを送ります。中には `manifest.xml`、`register.cmd`、`unregister.cmd` が入っています。受け取った人は展開して `register.cmd` を実行し、Excel を起動し直して、**ホーム** > **アドイン** から **RDKit for Excel** を追加します。管理者権限は不要で、変更されるのはその人の設定だけです。ただし、これは Excel が開発中のアドインのために用意している方法です。
    - または、`manifest.xml` を[共有フォルダー](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/create-a-network-shared-folder-catalog-for-task-pane-and-content-add-ins)に置き、各自が Excel の信頼できるカタログに追加します。
+
+### Excel on the web
+
+Excel on the web での動作は、**まだ確認していません**。カスタム関数には対応していますが、`RDKIT.STRUCTURE` の画像が表示されるかどうかは分かりません。`register.cmd` は Windows 版の Excel 用なので、ここでは効きません。代わりに、各自がマニフェストをアップロードします。
+
+1. `RDKit-for-Excel.zip` から `manifest.xml` を取り出します。
+2. Excel on the web でブックを開き、**ホーム** > **アドイン** > **その他の設定** を選びます。
+3. **マイ アドインのアップロード** を選び、`manifest.xml` を指定して **アップロード** を押します。
+4. `=RDKIT.MOLLOGP("c1ccccc1C")` と入力します。答えは約 1.995 です。
+
+個人の Microsoft アカウントでも同じ手順です。管理者による配布は組織向けです。
+
+メニューの日本語の表示は、少し違うかもしれません。アドインはブラウザーに記憶されるので、別のブラウザーを使うときや、ブラウザーのキャッシュを消した後は、もう一度アップロードします。Microsoft の説明は [Manually sideload an add-in to Office on the web](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/sideload-office-add-ins-for-testing)(英語)にあります。
+
+### 変更したとき
 
 そのアドレスのファイルを新しくすれば、全員に自動で届きます。`manifest.xml` が変わるときは、`-Version` を上げて公開し、配り直してください。
 

@@ -65,6 +65,7 @@ Documentation
 | [CDK-Functions.md](CDK-Functions.md), [RDKit-Functions.md](RDKit-Functions.md) | Every function, with an example answer |
 | [Building.md](Building.md) | Building the desktop add-ins and their installers |
 | [Architecture.md](Architecture.md) | How the desktop add-ins work, and why |
+| [RDKit-Web/Architecture.md](RDKit-Web/Architecture.md) | How the web add-in works, and why |
 | [TODO.md](TODO.md) | What is not implemented yet |
 
 Licence

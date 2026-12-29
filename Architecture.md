@@ -6,7 +6,8 @@ English | [日本語](Architecture.ja.md)
 Two Excel add-ins, CDK-Excel and RDKit-Excel, that put a chemistry toolkit into
 worksheet functions. This describes how they are put together and why. For what
 the functions do, see [CDK-Functions.md](CDK-Functions.md) and
-[RDKit-Functions.md](RDKit-Functions.md).
+[RDKit-Functions.md](RDKit-Functions.md). The web add-in is built in another way, described in
+[RDKit-Web/Architecture.md](RDKit-Web/Architecture.md).
 
 
 The shape of it
