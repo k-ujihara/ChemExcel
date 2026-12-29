@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RDKit for Excel</title>
+  <meta name="description" content="RDKit の関数を Excel で使えるようにし、構造式をセルの値として表示するアドインです。">
+  <link rel="alternate" hreflang="en" href="./">
+  <link rel="alternate" hreflang="ja" href="ja.html">
+  <link rel="icon" href="assets/icon-32.png">
+  <link rel="stylesheet" href="assets/page.css">
+</head>
+<body>
+<h1>RDKit for Excel</h1>
+<p><a href="./" lang="en" hreflang="en">English</a> | 日本語</p>
+
+<p><a href="https://www.rdkit.org">RDKit</a> の関数を Excel で使えるようにし、構造式をセルの値として表示するアドインです。
+計算はすべて Excel の中で行い、分子の情報を外部に送ることはありません。</p>
+<table>
+  <tr><th>数式</th><th>結果</th></tr>
+  <tr><td><code>=RDKIT.STRUCTURE("c1ccccc1C")</code></td><td>構造式(セル内の画像)</td></tr>
+  <tr><td><code>=RDKIT.MOLLOGP(A1)</code></td><td>A1 の分子の LogP(Crippen)</td></tr>
+  <tr><td><code>=RDKIT.TPSA(A1)</code></td><td>トポロジカル極性表面積</td></tr>
+</table>
+<h2>インストール</h2>
+<p>Microsoft 365 の Windows 版 Excel と、Excel on the web が対象です。管理者権限は要りません。</p>
+<p><a class="download" href="RDKit-for-Excel.zip">RDKit-for-Excel.zip をダウンロード</a></p>
+<h3>Windows 版 Excel</h3>
+<ol>
+  <li>zip ファイルをすべて展開します。</li>
+  <li><code>register.cmd</code> をダブルクリックします。</li>
+  <li>Excel を起動し直し、<b>[ホーム]</b> &gt; <b>[アドイン]</b> から <b>RDKit for Excel</b> を選びます(最初の 1 回だけ)。</li>
+  <li><code>=RDKIT.STRUCTURE("c1ccccc1C")</code> と入力し、トルエンの構造式が出れば完了です。</li>
+</ol>
+<p>やめるときは <code>unregister.cmd</code> をダブルクリックし、Excel を起動し直します。</p>
+<h3>Excel on the web</h3>
+<ol>
+  <li>zip ファイルから <code>manifest.xml</code> を取り出します。<code>register.cmd</code> は使いません。</li>
+  <li>Excel on the web でブックを開き、<b>[ホーム]</b> &gt; <b>[アドイン]</b> &gt; <b>[その他の設定]</b> を選びます。</li>
+  <li><b>[マイ アドインのアップロード]</b> を選び、<code>manifest.xml</code> を指定して <b>[アップロード]</b> を押します。</li>
+  <li><code>=RDKIT.STRUCTURE("c1ccccc1C")</code> と入力し、トルエンの構造式が出れば完了です。</li>
+</ol>
+<p>アドインはブラウザーに記憶されます。別のブラウザーを使うときや、ブラウザーのキャッシュを消した後は、もう一度アップロードしてください。
+計算はブラウザーの中で行いますが、ブック自体は、Excel on the web の通常の動作としてクラウドに保存されます。</p>
+<h3>ご注意</h3>
+<p>セル内の構造式には Excel のプレビュー段階の機能を使っているため、バージョンによっては表示されないことがあります。</p>
+
+<footer>
+  <a href="https://github.com/k-ujihara/ChemExcel">ソースコード</a> |
+  <a href="LICENSE">ライセンス</a> |
+  <a href="licenses/THIRD-PARTY.txt">RDKit.js とその部品のライセンス</a><br>
+  <span lang="en">Portions of this software are copyright © 2024 The FreeType Project (www.freetype.org). All rights reserved.</span>
+</footer>
+</body>
+</html>
