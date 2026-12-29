@@ -777,7 +777,10 @@ def _inchi(args):
 @worksheet("RDKit_AddHs", "Adds explicit hydrogens.", MOLECULE())
 def _add_hs(args):
     molecule = parse_required(args.text(0))
-    return to_ident(Chem.AddHs(molecule), _notation_of(molecule))
+    # Hydrogens left without places all sit at the origin, and a wedged bond drawn to
+    # there turns the stereocentre over when the MOL block is read back.
+    placed = Chem.AddHs(molecule, addCoords=molecule.GetNumConformers() > 0)
+    return to_ident(placed, _notation_of(molecule))
 
 
 @worksheet("RDKit_RemoveHs", "Removes explicit hydrogens.", MOLECULE())

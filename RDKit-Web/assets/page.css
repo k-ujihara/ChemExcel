@@ -1,0 +1,8 @@
+:root { color-scheme: light dark; }
+body { font: 16px/1.6 "Segoe UI", "Yu Gothic UI", sans-serif; max-width: 44rem; margin: 0 auto; padding: 24px 16px; }
+h1 { font-size: 1.8rem; margin: 0; }
+h2 { font-size: 1.2rem; margin-top: 2rem; }
+code { font-family: Consolas, monospace; overflow-wrap: anywhere; }
+td, th { text-align: left; vertical-align: top; padding: 4px 16px 4px 0; }
+.download { display: inline-block; padding: 8px 16px; border-radius: 4px; background: #1a6b3c; color: #fff; text-decoration: none; }
+footer { margin-top: 3rem; font-size: 0.85rem; }

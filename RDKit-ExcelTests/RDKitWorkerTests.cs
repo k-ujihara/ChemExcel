@@ -61,6 +61,22 @@ namespace RDKitExcel.Tests
         }
 
         [TestMethod]
+        [DataRow("C[C@H](N)C(=O)O")]
+        [DataRow("C[C@@H](N)C(=O)O")]
+        [DataRow("CN1CCC[C@H]1c1cccnc1")]
+        public void HydrogensAddedToAMolBlockHavePlacesAndKeepTheStereochemistry(string smiles)
+        {
+            var flat = (string)worker.Call("RDKit_MolBlock", smiles);
+            var block = (string)worker.Call("RDKit_AddHs", flat);
+
+            Assert.AreEqual(worker.Call("RDKit_Smiles", smiles), worker.Call("RDKit_Smiles", block));
+            var places = Regex.Matches(block, @"^(.{30}) H  ", RegexOptions.Multiline)
+                .Cast<Match>().Select(match => match.Groups[1].Value).ToList();
+            Assert.IsTrue(places.Count >= 7);
+            Assert.AreEqual(places.Count, places.Distinct().Count());
+        }
+
+        [TestMethod]
         public void InChIAndItsKeyAreProduced()
         {
             // The key function keeps the spelling it has always had, so that formulas

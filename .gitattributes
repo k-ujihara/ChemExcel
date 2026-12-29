@@ -5,6 +5,7 @@
 *.tt text eol=crlf
 *.tt.cs text eol=crlf
 *.ttinclude text eol=crlf
+*.cmd text eol=crlf
 
 ###############################################################################
 # Set default behavior for command prompt diff.
