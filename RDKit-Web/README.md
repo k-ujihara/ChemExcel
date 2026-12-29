@@ -61,8 +61,8 @@ Registering only offers the add-in to Excel. The first time, add it from **Home*
 add-ins. Until then its formulas read `#NAME?`.
 
 **RDKit (web)** on the Home tab opens the task pane. Its two buttons tell a fault of the
-custom function from a fault of `LocalImage`: one writes a structure to the cell without a
-formula, the other shows what the cell holds.
+custom function from a fault of `LocalImage`: one writes the structure of the molecule entered above it to
+the selected cell without a formula, the other shows what the cell holds.
 
 Giving it to other people
 -------------------------

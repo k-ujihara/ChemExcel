@@ -19,7 +19,7 @@ function onClick(id, action) {
 
 Office.onReady(async () => {
   onClick("write", async () => {
-    const image = await structure("CC(C)Cc1ccc(cc1)C(C)C(=O)O");
+    const image = await structure(document.getElementById("molecule").value);
     return Excel.run(async context => {
       const cell = context.workbook.getActiveCell();
       cell.valuesAsJson = [[image]];
