@@ -1,10 +1,13 @@
 How ChemExcel works
 ===================
 
+English | [日本語](Architecture.ja.md)
+
 Two Excel add-ins, CDK-Excel and RDKit-Excel, that put a chemistry toolkit into
 worksheet functions. This describes how they are put together and why. For what
 the functions do, see [CDK-Functions.md](CDK-Functions.md) and
-[RDKit-Functions.md](RDKit-Functions.md).
+[RDKit-Functions.md](RDKit-Functions.md). The web add-in is built in another way, described in
+[RDKit-Web/Architecture.md](RDKit-Web/Architecture.md).
 
 
 The shape of it
@@ -133,8 +136,14 @@ descriptor over a few thousand molecules is far too slow to repeat, so every
 answer is remembered against its function and arguments. The second calculation
 of a sheet costs nothing.
 
-What it may spend is measured in bytes, not in answers, because answers are not
-the same size as each other:
+Not every answer stays useful. When a molecule in a cell is edited, or a formula
+is changed or deleted, no cell asks for the old answer any more, but nothing tells
+the cache so. What it can see is when each answer was last used. The answers a
+sheet still needs are used again whenever their cells are recalculated; one that
+has not been used for a long time is less likely to be needed. So when room has to
+be made, the oldest answers are the ones to give up first.
+
+How much it keeps is counted in bytes, because answers differ in size:
 
 | What is remembered | Key | Value | One entry |
 |---|---|---|---|
@@ -143,9 +152,7 @@ the same size as each other:
 | `RDKit_WHIM` of a MOL block | 5.7 KB | 1.6 KB | 7.3 KB |
 | `RDKit_MMFFOptimize` of a MOL block | 5.7 KB | 5.6 KB | 11.3 KB |
 
-Half a million of the first is 80 MB and half a million of the last is 5.7 GB,
-so a limit counted in answers does not limit anything that matters. The budget
-is **128 MB** — about 800,000 plain descriptor answers, or about 11,000
+The budget is **128 MB** — about 800,000 plain descriptor answers, or about 11,000
 geometries.
 
 When it is reached, the answers used longest ago go, one at a time, until it
@@ -167,9 +174,9 @@ flowchart LR
     style lru fill:#eef7e8,stroke:#6b9a4b
 ```
 
-Using an answer makes it recent again, so what a sheet is working with is what
-stays. An answer larger than the whole budget is not kept at all: it would push
-out everything else and then itself.
+Using an answer makes it recent again, so what a sheet is working with stays and
+what it has left behind goes. An answer larger than the whole budget is not kept
+at all: it would push out everything else and then itself.
 
 `CDK_Diagnostics()` says where it stands — how many answers, how much of the
 budget, and how many have been dropped to stay inside it.
@@ -181,8 +188,14 @@ holding the lock would cost the whole recalculation.
 
 ### Why 128 MB
 
-A judgement call, but not an arbitrary one. What is already being spent, all
-measured on one machine with both add-ins loaded:
+The budget has to hold the answers in use now, not every answer there has ever
+been. A column of 10,000 cells fits in 128 MB even when every cell is a geometry,
+and what is dropped beyond that is what has gone unused the longest. Whether a
+dropped answer will be asked for again cannot be known; if it is, it is calculated
+again. More room might avoid some of that, at the price of more memory.
+
+It is also in proportion to what is already being spent, all measured on one
+machine with both add-ins loaded:
 
 | | |
 |---|---|
@@ -193,12 +206,10 @@ measured on one machine with both add-ins loaded:
 | RDKit worker | 52 MB |
 | **Cache budget, per add-in** | **128 MB** |
 
-Using both add-ins and both their halves, that is 326 MB of Excel, some 290 MB
-of workers, and at most 256 MB of cache: around a third of the total, and in the
-same order as what the add-ins already cost. A gigabyte would make the cache the
-largest single thing in the process and the hardest to account for. Sixteen
-megabytes would hold 1,400 geometries, which a sheet of that kind would blow
-through on its first calculation.
+With both add-ins and both their halves in use, that is 326 MB of Excel, some
+290 MB of workers, and at most 256 MB of cache. Sixteen megabytes would be too
+little: it holds 1,400 geometries, so a longer column would lose answers it still
+needs.
 
 It is a ceiling, not a reservation. It starts at nothing and grows only as it is
 used: the 40,000-formula sheet above was holding 10.7 KB.
@@ -207,30 +218,37 @@ That 64-bit Excel has room is permission, not a reason. Under 32-bit Excel, with
 2 GB for the whole process, a 128 MB cache could have starved the calculation it
 was meant to speed up.
 
-### What a byte of cache is worth
+### What the cache saves a cell
 
-Not what one might guess. Per call, and per byte the answer costs to keep:
+What a person waits for is cells. A cell whose answer is remembered saves one
+whole call to the worker each time it is recalculated, so the saving is the time
+that call takes:
 
-| | One call | One entry | Saved per cached byte |
-|---|---|---|---|
-| `CDK_XLogP` | 3.4 ms | 160 B | **21.2 µs** |
-| `CDK_InChI` | 5.8 ms | 300 B | 19.3 µs |
-| `CDK_Generate3D` | 97.7 ms | 6.4 KB | 15.4 µs |
-| `CDK_MolecularWeight` | 0.9 ms | 156 B | 5.8 µs |
-| `RDKit_MMFFOptimize` | 24.1 ms | 11.3 KB | 2.1 µs |
-| `RDKit_WHIM` | 3.3 ms | 7.3 KB | **0.4 µs** |
+| | Saved per cell | Over 10,000 cells | One entry | Cells that fit in 128 MB |
+|---|---|---|---|---|
+| `CDK_Generate3D` | **97.7 ms** | 16 min | 6.4 KB | 20,000 |
+| `RDKit_MMFFOptimize` | 24.1 ms | 4 min | 11.3 KB | 11,000 |
+| `CDK_InChI` | 5.8 ms | 58 s | 300 B | 450,000 |
+| `CDK_XLogP` | 3.4 ms | 34 s | 160 B | 840,000 |
+| `RDKit_WHIM` | 3.3 ms | 33 s | 7.3 KB | 18,000 |
+| `CDK_MolecularWeight` | 0.9 ms | 9 s | 156 B | 860,000 |
 
-The expensive calculations are not the valuable ones to keep. `RDKit_WHIM` is
-the worst in the table and takes only 3.3 ms: it is cheap to redo, and its
-argument is a MOL block, so the key alone is 5.7 KB. `CDK_XLogP` is fifty times
-the value for the room it takes. What decides it is the ratio of time to size,
-and a function whose argument is a MOL block starts out heavy whatever it does.
+The time of one call is measured; the rest is worked out from it and from the
+size of an entry, for cells that all hold different molecules and are calculated
+one after another.
 
-The cache does not know any of this — every byte counts the same, and recency is
-the only thing it goes on. Weighting eviction by cost would follow the table
-more closely, but recency is a good enough stand-in for a sheet that is working
-through a column, and the extra machinery would have to earn its place. Recorded
-here because it is the sort of thing that is only obvious once measured.
+The geometries are what the cache is for. Recalculating a column of 10,000 of
+them would take minutes, and remembered they cost nothing. Even the cheapest
+function in the table saves nine seconds over such a column.
+
+These savings are for answers that are asked for again. An old answer that no cell
+uses saves nothing, however long it took to work out, which is why the cache goes
+by when an answer was last used and not by what it cost.
+
+That is a likelihood, not a certainty. A sheet that uses more than 128 MB of
+answers at once drops some it still needs, and those cells are calculated again
+the next time. The sheet is still correct, only slower, and `CDK_Diagnostics()`
+shows how many answers have been dropped.
 
 
 How a function gets into Excel
@@ -270,7 +288,7 @@ When things go wrong
 
 ```mermaid
 flowchart TB
-    call["a call arrives"]
+    request["a call arrives"]
     running{"worker<br/>running?"}
     start["start it<br/>~1 s"]
     ask["ask it"]
@@ -279,7 +297,7 @@ flowchart TB
     dead["note what happened,<br/>drop the process"]
     na["an error in the cell"]
 
-    call --> running
+    request --> running
     running -->|no| start --> ask
     running -->|yes| ask
     ask --> ok

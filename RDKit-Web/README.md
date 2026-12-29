@@ -1,8 +1,11 @@
 RDKit-Web: RDKit in Excel without installing it
 ===============================================
 
+English | [日本語](README.ja.md)
+
 An Office web add-in that runs [RDKit.js](https://github.com/rdkit/rdkit-js) in the browser
 Excel carries. Molecules never leave the machine: the server only hands out the files.
+[Architecture.md](Architecture.md) describes how it works.
 
 | Formula | Answer |
 | ---- | ---- |
@@ -58,8 +61,8 @@ Registering only offers the add-in to Excel. The first time, add it from **Home*
 add-ins. Until then its formulas read `#NAME?`.
 
 **RDKit (web)** on the Home tab opens the task pane. Its two buttons tell a fault of the
-custom function from a fault of `LocalImage`: one writes a structure to the cell without a
-formula, the other shows what the cell holds.
+custom function from a fault of `LocalImage`: one writes the structure of the molecule entered above it to
+the selected cell without a formula, the other shows what the cell holds.
 
 Giving it to other people
 -------------------------
@@ -87,6 +90,26 @@ to install the add-in: `index.html` in English and `ja.html` in Japanese, to be 
    - Or put `manifest.xml` in a
      [shared folder](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/create-a-network-shared-folder-catalog-for-task-pane-and-content-add-ins)
      that each person adds to Excel's trusted catalogs.
+
+### Excel on the web
+
+The add-in has **not been tried** in Excel on the web yet. Custom functions are supported
+there; whether the pictures of `RDKIT.STRUCTURE` appear is not known. `register.cmd` is for
+Excel for Windows and does nothing here. Each person uploads the manifest instead:
+
+1. Extract `manifest.xml` from `RDKit-for-Excel.zip`.
+2. Open a workbook in Excel on the web and choose **Home** > **Add-ins** > **More Settings**.
+3. Choose **Upload My Add-in**, select `manifest.xml`, and choose **Upload**.
+4. Enter `=RDKIT.MOLLOGP("c1ccccc1C")`. The answer is about 1.995.
+
+The steps are the same with a personal Microsoft account. Deployment by an administrator is
+for organizations only.
+
+The browser remembers the add-in, so it has to be uploaded again in another browser, or after
+the browser's cache is cleared. Microsoft describes this under
+[Manually sideload an add-in to Office on the web](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/sideload-office-add-ins-for-testing).
+
+### When something changes
 
 New files at the address reach everybody by themselves. When `manifest.xml` changes,
 publish with a higher `-Version` and hand it out again.
