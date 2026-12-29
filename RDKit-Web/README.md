@@ -20,7 +20,7 @@ Excel carries. Molecules never leave the machine: the server only hands out the 
 
 The picture is a `LocalImage` cell value. That is a **preview** API: Microsoft says not to
 use it in production, and does not document returning one from a custom function. It works
-in Excel for Windows, build 20625.
+in Excel for Windows, build 20625, and in Excel on the web.
 
 What it offers
 --------------
@@ -93,17 +93,18 @@ to install the add-in: `index.html` in English and `ja.html` in Japanese, to be 
 
 ### Excel on the web
 
-The add-in has **not been tried** in Excel on the web yet. Custom functions are supported
-there; whether the pictures of `RDKIT.STRUCTURE` appear is not known. `register.cmd` is for
-Excel for Windows and does nothing here. Each person uploads the manifest instead:
+The add-in works in Excel on the web too, the pictures of `RDKIT.STRUCTURE` included.
+`register.cmd` is for Excel for Windows and does nothing here. Each person uploads the
+manifest instead:
 
 1. Extract `manifest.xml` from `RDKit-for-Excel.zip`.
 2. Open a workbook in Excel on the web and choose **Home** > **Add-ins** > **More Settings**.
 3. Choose **Upload My Add-in**, select `manifest.xml`, and choose **Upload**.
 4. Enter `=RDKIT.MOLLOGP("c1ccccc1C")`. The answer is about 1.995.
+   `=RDKIT.STRUCTURE("c1ccccc1C")` shows a picture of toluene.
 
-The steps are the same with a personal Microsoft account. Deployment by an administrator is
-for organizations only.
+This has been tried with a personal Microsoft account, and not yet with one of an
+organization. Deployment by an administrator is for organizations only.
 
 The browser remembers the add-in, so it has to be uploaded again in another browser, or after
 the browser's cache is cleared. Microsoft describes this under
@@ -124,9 +125,9 @@ What to find out in Excel
 - [x] `=RDKIT.TPSA(B1)`, where `B1` is that picture, gives a value
 - [x] `=RDKIT.STRUCTURE("c1ccccc1CO",,,"[OH]")` highlights the hydroxyl group
 - [x] The picture is still there after saving, closing and opening the workbook
-- [ ] It still is with the server stopped
+- [x] The formulas and the picture work in Excel on the web as well
+- [ ] The picture is still there with the server stopped
 - [ ] It follows sorting, filtering and resizing of its cell
-- [ ] All of that in Excel on the web as well
 
 Tests
 -----

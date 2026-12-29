@@ -14,7 +14,7 @@ Excel に組み込まれたブラウザーで [RDKit.js](https://github.com/rdki
 
 `A1` には SMILES か MOL ブロックを入れます。`RDKIT.STRUCTURE` で作った構造でもかまいません。その画像は、代替テキストとして SMILES を持っています。
 
-画像は `LocalImage` というセル値です。これは**プレビュー** API で、Microsoft は本番環境では使わないようにとしています。カスタム関数からこれを返すことについては、文書に記載がありません。Excel for Windows のビルド 20625 では動きます。
+画像は `LocalImage` というセル値です。これは**プレビュー** API で、Microsoft は本番環境では使わないようにとしています。カスタム関数からこれを返すことについては、文書に記載がありません。Excel for Windows のビルド 20625 と、Excel on the web で動きます。
 
 ## 使える関数
 
@@ -66,14 +66,14 @@ PowerShell 7 が必要です。また、`RDKit-Worker\setup.ps1` を一度実行
 
 ### Excel on the web
 
-Excel on the web での動作は、**まだ確認していません**。カスタム関数には対応していますが、`RDKIT.STRUCTURE` の画像が表示されるかどうかは分かりません。`register.cmd` は Windows 版の Excel 用なので、ここでは効きません。代わりに、各自がマニフェストをアップロードします。
+アドインは Excel on the web でも動き、`RDKIT.STRUCTURE` の画像も表示されます。`register.cmd` は Windows 版の Excel 用なので、ここでは効きません。代わりに、各自がマニフェストをアップロードします。
 
 1. `RDKit-for-Excel.zip` から `manifest.xml` を取り出します。
 2. Excel on the web でブックを開き、**ホーム** > **アドイン** > **その他の設定** を選びます。
 3. **マイ アドインのアップロード** を選び、`manifest.xml` を指定して **アップロード** を押します。
-4. `=RDKIT.MOLLOGP("c1ccccc1C")` と入力します。答えは約 1.995 です。
+4. `=RDKIT.MOLLOGP("c1ccccc1C")` と入力します。答えは約 1.995 です。`=RDKIT.STRUCTURE("c1ccccc1C")` では、トルエンの画像が表示されます。
 
-個人の Microsoft アカウントでも同じ手順です。管理者による配布は組織向けです。
+この手順は、個人の Microsoft アカウントで確認しました。組織のアカウントでは、まだ確認していません。管理者による配布は組織向けです。
 
 メニューの日本語の表示は、少し違うかもしれません。アドインはブラウザーに記憶されるので、別のブラウザーを使うときや、ブラウザーのキャッシュを消した後は、もう一度アップロードします。Microsoft の説明は [Manually sideload an add-in to Office on the web](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/sideload-office-add-ins-for-testing)(英語)にあります。
 
@@ -89,9 +89,9 @@ Excel on the web での動作は、**まだ確認していません**。カス�
 - [x] `B1` がその画像のとき、`=RDKIT.TPSA(B1)` で値が得られる
 - [x] `=RDKIT.STRUCTURE("c1ccccc1CO",,,"[OH]")` でヒドロキシ基が強調表示される
 - [x] ブックを保存して閉じ、開き直しても画像が残っている
+- [x] Excel on the web でも、数式と画像が使える
 - [ ] サーバーを止めても画像が残っている
 - [ ] セルの並べ替え、フィルター、サイズ変更に画像が追従する
-- [ ] Excel on the web でも以上のすべてが動く
 
 ## テスト
 
