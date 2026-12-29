@@ -37,7 +37,7 @@ ChemExcel はこのリポジトリの名前です。実際にインストール�
 | **構造の表示** | セルの上に重ねた画像 | セルの上に重ねた画像 | セルの値そのもの |
 | **SD ファイルの取り込み、3D、標準化** | あり | あり | なし |
 | **反応** | なし | あり | あり |
-| **インストール** | `CDK-Excel.msi`(管理者権限が必要) | `RDKit-Excel.msi`(管理者権限が必要) | [サイトから](https://k-ujihara.github.io/ChemExcel/ja.html)(管理者権限は不要) |
+| **インストール** | [`CDK-Excel.msi`](https://github.com/k-ujihara/ChemExcel/releases/latest/download/CDK-Excel.msi) をダウンロードして実行(管理者権限が必要) | [`RDKit-Excel.msi`](https://github.com/k-ujihara/ChemExcel/releases/latest/download/RDKit-Excel.msi) をダウンロードして実行(管理者権限が必要) | [サイトから](https://k-ujihara.github.io/ChemExcel/ja.html)(管理者権限は不要) |
 | **必要なもの** | 64 ビット版の Windows と、64 ビット版または 32 ビット版の Excel | 64 ビット版の Windows と、64 ビット版または 32 ビット版の Excel | Microsoft 365 の Excel for Windows、または Excel on the web |
 
 選び方の目安:
@@ -46,7 +46,7 @@ ChemExcel はこのリポジトリの名前です。実際にインストール�
 - CDK (Chemistry Development Kit) の機能を使いたいときや、OPSIN を使って名称を構造に変換したいとき: **CDK-Excel**
 - RDKit をインストールせずに手軽に試したいとき: **RDKit-Web**。画像の表示には Excel のプレビュー機能を使っています。
 
-CDK-Excel と RDKit-Excel は一緒にインストールできます。上のスクリーンショットは、両方を 1 枚のシートで使っているところです。3 つとも、Java や Python を事前にインストールする必要はなく、計算はすべて手元のコンピューターで行います。2 つの `.msi` は、[リポジトリをビルドして](Building.ja.md)作ります。
+CDK-Excel と RDKit-Excel は一緒にインストールできます。上のスクリーンショットは、両方を 1 枚のシートで使っているところです。3 つとも、Java や Python を事前にインストールする必要はなく、計算はすべて手元のコンピューターで行います。表のリンクからは最新版をダウンロードできます。過去の版と変更点は[リリースのページ](https://github.com/k-ujihara/ChemExcel/releases)にあります。
 
 ## ドキュメント
 

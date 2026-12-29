@@ -27,8 +27,9 @@ listed in [CDK-Functions.md](CDK-Functions.md) and
 ## Installing
 
 Run `CDK-Excel.msi` or `RDKit-Excel.msi`, or both, and start Excel. Installing is for
-the whole machine, so it needs an administrator. Building the repository is what
-produces the two installers; [Building.md](Building.md) says where they land.
+the whole machine, so it needs an administrator. Both installers are on the
+[releases page](https://github.com/k-ujihara/ChemExcel/releases/latest);
+[Building.md](Building.md) says how to build them yourself.
 
 They need 64-bit Windows, Excel in its 64-bit or its 32-bit version, and the
 [Microsoft Visual Studio 2010 Tools for Office Runtime](https://learn.microsoft.com/en-us/visualstudio/vsto/visual-studio-tools-for-office-runtime-installation-scenarios).
