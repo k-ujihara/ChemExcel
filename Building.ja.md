@@ -37,6 +37,8 @@ dotnet test CDK-ExcelTests\CDK-ExcelTests.csproj -c Release
 dotnet test RDKit-ExcelTests\RDKit-ExcelTests.csproj -c Release
 ```
 
+これは 64 ビットで実行されます。32 ビット版の Excel と同じ条件で実行するには、`-- RunConfiguration.TargetPlatform=x86` を付けます。
+
 アドインのプロジェクトだけは、通常のコマンドラインではビルドできません。VSTO プロジェクトなので Visual Studio に付属する Office のターゲットが必要で、それがない環境ではインポートに失敗します。ソリューションは Visual Studio からビルドしてください。
 
 ビルドに必要なもの:

@@ -15,8 +15,8 @@
   <PropertyGroup>
     <OutputName>CDK-Excel</OutputName>
     <OutputType>Package</OutputType>
-    <!-- The package is 64-bit whatever configuration the solution is building: there
-         is no 32-bit add-in to package. -->
+    <!-- The package is 64-bit whatever configuration the solution is building: the
+         worker is, and it answers a 32-bit Excel as well as a 64-bit one. -->
     <InstallerPlatform>x64</InstallerPlatform>
     <Platforms>AnyCPU;Any CPU;x64</Platforms>
     <DefineConstants>

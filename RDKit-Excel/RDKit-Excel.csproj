@@ -17,8 +17,8 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
 
-    <!-- Office has been 64-bit by default for years; a 32-bit add-in is not built. -->
-    <ExcelDnaCreate32BitAddIn>false</ExcelDnaCreate32BitAddIn>
+    <!-- Excel loads the .xll into its own process, so there is one for each bitness. -->
+    <ExcelDnaCreate32BitAddIn>true</ExcelDnaCreate32BitAddIn>
     <ExcelDnaCreate64BitAddIn>true</ExcelDnaCreate64BitAddIn>
 
     <Company>Kazuya Ujihara</Company>

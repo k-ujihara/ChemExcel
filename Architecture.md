@@ -214,9 +214,9 @@ needs.
 It is a ceiling, not a reservation. It starts at nothing and grows only as it is
 used: the 40,000-formula sheet above was holding 10.7 KB.
 
-That 64-bit Excel has room is permission, not a reason. Under 32-bit Excel, with
-2 GB for the whole process, a 128 MB cache could have starved the calculation it
-was meant to speed up.
+That 64-bit Excel has room is permission, not a reason. The budget is the same in a
+32-bit Excel, which has only a few gigabytes of addresses for everything it does:
+with both add-ins in use, the caches may take up to 256 MB of them.
 
 ### What the cache saves a cell
 
@@ -357,7 +357,10 @@ jna-inchi actually use. The Python is the embeddable distribution with its
 installed: both are downloaded into the worker project and copied beside the
 add-in.
 
-Two MSIs are built with WiX, 64-bit only, and can be installed together.
+Two MSIs are built with WiX, and can be installed together. Each serves a 64-bit
+and a 32-bit Excel: it holds an `.xll` for each, of which the add-in loads the one
+that fits, and it registers the add-in where each of them looks. The worker is a
+process of its own, so it is 64-bit either way, which is why Windows has to be.
 
 The same code finds the worker whether it was installed or built: next to the
 add-in when installed, in the worker project's `dist` when running from a

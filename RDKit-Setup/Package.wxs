@@ -21,8 +21,8 @@
     <MediaTemplate EmbedCab="yes" />
 
     <!--
-      Excel loads the add-in into its own process, so a 32-bit Excel cannot load it.
-      Saying so here is kinder than letting the add-in install and then do nothing.
+      The worker is a 64-bit program, so Windows has to be 64-bit even where Excel is
+      not. Saying so here is kinder than letting the add-in install and then do nothing.
     -->
     <Launch Condition="VersionNT64"
             Message="RDKit-Excel needs 64-bit Windows." />
@@ -47,6 +47,7 @@
       <ComponentGroupRef Id="AddInFiles" />
       <ComponentGroupRef Id="WorkerFiles" />
       <ComponentRef Id="ExcelRegistration" />
+      <ComponentRef Id="ExcelRegistration32" />
     </Feature>
 
     <!--
@@ -65,6 +66,24 @@
                        Value="[INSTALLFOLDER]RDKit-ExcelAddIn.vsto|vstolocal" />
       </RegistryKey>
     </Component>
+
+    <!--
+      The same for a 32-bit Excel, which Windows shows a registry of its own. Both are
+      always written, so it does not matter which Excel is there or which comes later.
+      Nothing is put in the 32-bit folder: a 32-bit component only has to name one.
+    -->
+    <StandardDirectory Id="ProgramFilesFolder">
+      <Component Id="ExcelRegistration32" Bitness="always32" Guid="7C4E1E6A-3B9D-4F2A-9D51-5E8C4A1B0C22">
+        <RegistryKey Root="HKLM" Key="Software\Microsoft\Office\Excel\Addins\RDKit-ExcelAddIn">
+          <RegistryValue Type="string" Name="Description"
+                         Value="Cheminformatics for Excel, computed by RDKit." />
+          <RegistryValue Type="string" Name="FriendlyName" Value="RDKit-Excel" />
+          <RegistryValue Type="integer" Name="LoadBehavior" Value="3" />
+          <RegistryValue Type="string" Name="Manifest"
+                         Value="[INSTALLFOLDER]RDKit-ExcelAddIn.vsto|vstolocal" />
+        </RegistryKey>
+      </Component>
+    </StandardDirectory>
 
   </Package>
 
