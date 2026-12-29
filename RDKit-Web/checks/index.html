@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RDKit-Web tests</title>
+  <base href="../">
+  <script>
+    // Stands in for what Excel provides.
+    const registered = {};
+    const CustomFunctions = {
+      associate: (id, call) => { registered[id] = call; },
+      ErrorCode: { invalidValue: "#VALUE!", notAvailable: "#N/A" },
+      Error: class extends Error {
+        constructor(code, message) { super(message); this.code = code; }
+      },
+    };
+  </script>
+  <script src="src/functions.js"></script>
+  <script src="checks/checks.js" defer></script>
+  <style>li { white-space: pre-wrap; }</style>
+</head>
+<body><h1 id="summary">Running...</h1><p id="compared"></p><ul id="results"></ul><div id="pictures"></div></body>
+</html>
