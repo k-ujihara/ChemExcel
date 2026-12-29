@@ -61,8 +61,8 @@ CDK-ExcelAddIn/    CDK-Excel のリボン、描画、SD ファイルの取り込
 RDKit-ExcelAddIn/  RDKit-Excel 用の同じもの
 CDK-ExcelTests/    CDK-Excel のテスト。同梱するワーカーに対して実行する
 RDKit-ExcelTests/  RDKit-Excel 用の同じもの
-CDK-Setup/         CDK-Excel.msi
-RDKit-Setup/       RDKit-Excel.msi
+CDK-Setup/         CDK-Excel-<version>.msi
+RDKit-Setup/       RDKit-Excel-<version>.msi
 RDKit-Web/         Web アドイン。ほかの 2 つとコードは共有していない
 Shared/            2 つのアプリケーションに共通のもの
 tools/             実行環境のダウンロードと、それを行うビルド手順

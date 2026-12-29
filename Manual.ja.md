@@ -22,7 +22,7 @@
 
 ## インストール
 
-`CDK-Excel.msi` か `RDKit-Excel.msi`、または両方を実行して、Excel を起動します。コンピューター全体へのインストールになるので、管理者権限が必要です。2 つのインストーラーは[リリースのページ](https://github.com/k-ujihara/ChemExcel/releases/latest)からダウンロードできます。自分でビルドする方法は [Building.ja.md](Building.ja.md) にあります。
+CDK-Excel か RDKit-Excel のインストーラー、または両方を実行して、Excel を起動します。バージョンは `CDK-Excel-1.0.1.msi` のようにファイル名に入っていて、インストーラーのウィンドウのタイトルにも表示されます。コンピューター全体へのインストールになるので、管理者権限が必要です。2 つのインストーラーは[リリースのページ](https://github.com/k-ujihara/ChemExcel/releases/latest)からダウンロードできます。自分でビルドする方法は [Building.ja.md](Building.ja.md) にあります。
 
 必要なのは、64 ビット版の Windows、Excel(64 ビット版または 32 ビット版)、そして [Microsoft Visual Studio 2010 Tools for Office Runtime](https://learn.microsoft.com/en-us/visualstudio/vsto/visual-studio-tools-for-office-runtime-installation-scenarios) です。Windows のビット数と Office Runtime の有無はインストーラーが確認し、足りなければメッセージを出して中止します。Office Runtime は先に Microsoft から入手してインストールし、その後でインストーラーをもう一度実行してください。どちらの Excel でも、使うインストーラーは同じです。
 

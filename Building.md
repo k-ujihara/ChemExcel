@@ -91,8 +91,8 @@ CDK-ExcelAddIn/    CDK-Excel's ribbon, drawing and SD file import, as an Office 
 RDKit-ExcelAddIn/  The same for RDKit-Excel
 CDK-ExcelTests/    Tests for CDK-Excel, run against the worker it ships with
 RDKit-ExcelTests/  The same for RDKit-Excel
-CDK-Setup/         CDK-Excel.msi
-RDKit-Setup/       RDKit-Excel.msi
+CDK-Setup/         CDK-Excel-<version>.msi
+RDKit-Setup/       RDKit-Excel-<version>.msi
 RDKit-Web/         The web add-in, which shares no code with the other two
 Shared/            What the two applications have in common
 tools/             Fetching the runtimes, and the build steps that do it
