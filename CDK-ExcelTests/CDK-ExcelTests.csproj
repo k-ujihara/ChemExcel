@@ -24,6 +24,7 @@
     <Compile Include="..\Shared\AddIn\ChemSettings.cs" LinkBase="Shared\AddIn" />
     <!-- Spill only needs Excel's types, not Excel, so it can be tested here. -->
     <Compile Include="..\Shared\ExcelDna\Spill.cs" LinkBase="Shared\ExcelDna" />
+    <Compile Include="..\Shared\ExcelDna\CellText.cs" LinkBase="Shared\ExcelDna" />
   </ItemGroup>
 
   <ItemGroup>

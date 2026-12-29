@@ -66,6 +66,13 @@ A formula given something that is not a molecule gives `#VALUE!`. One that canno
 answered for this molecule — a shape descriptor asked for a structure with no
 coordinates, say — gives `#N/A`.
 
+A cell holds 32,767 characters, and Excel would cut a longer answer short without saying
+so. The cell shows a warning in its place, such as
+`#TOO LONG: 40,123 characters; a cell holds 32,767`. A function of the add-in given that
+cell answers with the same warning, so the reason follows through to the last cell. The
+warning is text and not one of Excel's errors, so `ISERROR` does not find it, and
+`AVERAGE` and `SUM` over a range leave it out; `=LEFT(A1,9)="#TOO LONG"` finds it.
+
 A descriptor with several values answers with a JSON array in the one cell:
 
 ```

@@ -123,6 +123,14 @@ namespace ChemExcel.ExcelDna
         /// </summary>
         public object Invoke(string function, object[] rawArguments)
         {
+            // Handed on as it is, so that the last cell of a chain says what went wrong
+            // in the first. An Excel error value has no room for a reason.
+            string warning = CellText.WarningIn(rawArguments);
+            if (warning != null)
+            {
+                return warning;
+            }
+
             object[] arguments;
             try
             {
@@ -181,6 +189,12 @@ namespace ChemExcel.ExcelDna
         }
 
         private static object ToExcel(object value)
+        {
+            object answer = Convert(value);
+            return answer is string text ? CellText.Fit(text) : answer;
+        }
+
+        private static object Convert(object value)
         {
             switch (value)
             {
