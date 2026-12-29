@@ -47,7 +47,13 @@ namespace CDKExcelAddIn
         public const string PicturePrefix = "CDK-Picture ";
 
         /// <summary>The Excel-DNA add-in holding the CDK_ and OPSIN_ functions.</summary>
-        public const string FunctionsXll = "CDK-Excel-AddIn64-packed.xll";
+        /// <remarks>
+        /// There is one for each bitness of Excel. This add-in runs inside Excel, so its
+        /// own process says which one Excel can load.
+        /// </remarks>
+        public static string FunctionsXll => Environment.Is64BitProcess
+            ? "CDK-Excel-AddIn64-packed.xll"
+            : "CDK-Excel-AddIn-packed.xll";
 
         private ChemExcelAddIn chem;
         private ChemAutomation automation;

@@ -30,13 +30,12 @@ Run `CDK-Excel.msi` or `RDKit-Excel.msi`, or both, and start Excel. Installing i
 the whole machine, so it needs an administrator. Building the repository is what
 produces the two installers; [Building.md](Building.md) says where they land.
 
-They need 64-bit Windows, 64-bit Excel, and the
+They need 64-bit Windows, Excel in its 64-bit or its 32-bit version, and the
 [Microsoft Visual Studio 2010 Tools for Office Runtime](https://learn.microsoft.com/en-us/visualstudio/vsto/visual-studio-tools-for-office-runtime-installation-scenarios).
 The installer checks for 64-bit Windows and the Office runtime, and stops with a message rather than installing
 something that could not work; the Office runtime has to be installed from Microsoft
-first, and then the installer run again. Excel's own bitness it cannot see: a 32-bit
-Excel will simply not load the add-in, and **Status** on the ribbon will not be there
-to say so.
+first, and then the installer run again. The same installer serves both versions of
+Excel. The add-ins have not been tried in a 32-bit Excel yet.
 
 To turn one off without uninstalling it, go to **File** → **Options** → **Add-ins** →
 **Manage: COM Add-ins** → **Go…** and clear its box. To remove it, use **Installed

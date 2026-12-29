@@ -256,7 +256,7 @@ Compared with the desktop add-ins
 | Talks to it by | Messages between threads | JSON over a pipe |
 | Installed | A manifest | The toolkit and its runtime |
 | Function list | Written by hand, tested | Generated from the worker |
-| Remembers | Descriptors of 5,000 molecules | Every answer, up to 128 MB |
+| Remembers | Descriptors of 5,000 molecules | Every answer, up to 128 MB, or 32 MB in a 32-bit Excel |
 | Structures | Cell values | Pictures over the cells |
 | Without a connection | Works once loaded; starting it needs the server | Works |
 

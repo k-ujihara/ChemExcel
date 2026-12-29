@@ -55,6 +55,9 @@ dotnet test CDK-ExcelTests\CDK-ExcelTests.csproj -c Release
 dotnet test RDKit-ExcelTests\RDKit-ExcelTests.csproj -c Release
 ```
 
+That runs them as 64-bit. To run them as a 32-bit Excel would, add
+`-- RunConfiguration.TargetPlatform=x86`.
+
 The add-in projects are the one part that will not build from a plain command line:
 being VSTO projects, they need the Office targets that come with Visual Studio, and
 the import fails outside it. Build the solutions from Visual Studio.

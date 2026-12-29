@@ -47,7 +47,13 @@ namespace RDKitExcelAddIn
         public const string PicturePrefix = "RDKit-Picture ";
 
         /// <summary>The Excel-DNA add-in holding the RDKit_ functions.</summary>
-        public const string FunctionsXll = "RDKit-Excel-AddIn64-packed.xll";
+        /// <remarks>
+        /// There is one for each bitness of Excel. This add-in runs inside Excel, so its
+        /// own process says which one Excel can load.
+        /// </remarks>
+        public static string FunctionsXll => Environment.Is64BitProcess
+            ? "RDKit-Excel-AddIn64-packed.xll"
+            : "RDKit-Excel-AddIn-packed.xll";
 
         private ChemExcelAddIn chem;
         private ChemAutomation automation;
