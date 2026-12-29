@@ -48,12 +48,14 @@ import org.openscience.cdk.inchi.InChIGenerator;
 import org.openscience.cdk.inchi.InChIGeneratorFactory;
 import org.openscience.cdk.isomorphism.Mappings;
 import org.openscience.cdk.interfaces.IAtomContainer;
+import org.openscience.cdk.isomorphism.Transform;
 import org.openscience.cdk.qsar.DescriptorValue;
 import org.openscience.cdk.qsar.IMolecularDescriptor;
 import org.openscience.cdk.qsar.descriptors.molecular.*;
 import org.openscience.cdk.qsar.result.DoubleArrayResult;
 import org.openscience.cdk.qsar.result.IDescriptorResult;
 import org.openscience.cdk.similarity.Tanimoto;
+import org.openscience.cdk.smarts.SmartsPattern;
 import org.openscience.cdk.tools.manipulator.AtomContainerManipulator;
 
 import java.util.BitSet;
@@ -393,6 +395,34 @@ public final class CdkFunctions {
                 Registry.molecule(),
                 Registry.required("smarts", "SMARTS of the substructure to look for."),
                 Registry.optional("uniquify", "Count symmetry-equivalent matches once. Default TRUE."));
+
+        registry.add("CDK_ApplySmirks",
+                "Applies a SMIRKS transform everywhere it matches and returns the SMILES.", args -> {
+            // A copy of the cached molecule, so it can be changed where it stands.
+            IAtomContainer molecule = Molecules.parseRequired(args.text(0));
+            SmartsPattern.prepare(molecule);
+            return Molecules.smirks(args.text(1), args.text(2, "")).apply(molecule)
+                    ? Molecules.smilesGenerator().create(molecule) : null;
+        },
+                Registry.molecule(),
+                Registry.required("smirks", "The SMIRKS, such as [C:1][Br:2]>>[C:1][Cl:2]."),
+                Registry.optional("options", "How to read the SMIRKS, such as \"RDKIT\". Default CDK's own way."));
+
+        registry.add("CDK_SmirksProducts",
+                "Applies a SMIRKS transform one place at a time and returns the SMILES of each product.",
+                args -> {
+            IAtomContainer molecule = Molecules.parseRequired(args.text(0));
+            SmartsPattern.prepare(molecule);
+            JsonArray products = new JsonArray();
+            for (IAtomContainer product : Molecules.smirks(args.text(1), args.text(2, ""))
+                    .apply(molecule, Transform.Mode.Unique)) {
+                products.add(Molecules.smilesGenerator().create(product));
+            }
+            return products.isEmpty() ? null : products;
+        },
+                Registry.molecule(),
+                Registry.required("smirks", "The SMIRKS, such as [C:1][Br:2]>>[C:1][Cl:2]."),
+                Registry.optional("options", "How to read the SMIRKS, such as \"RDKIT\". Default CDK's own way."));
 
         registry.add("CDK_Generate3D",
                 "Generates 3D coordinates and returns the MOL block.", args ->

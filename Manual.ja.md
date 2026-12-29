@@ -281,6 +281,26 @@ RDKit は CDK よりはるかに多くの数値を返し、`RDKit_GETAWAY` だ�
 - `=RDKit_RunReactionSmiles("[C:1]>>[C:1]C", "Cc1ccccc1")` → `CCc1ccccc1`
 - `=RDKit_RunReactionSmiles("[c:1][Cl:2].[C:3]B>>[c:1][C:3]", "c1ccccc1Cl.BCCCC")` → `CCCCc1ccccc1`
 
+CDK では、分子に SMIRKS を適用できます。一致した箇所をすべて書き換え、1 つの生成物として返します。
+
+- `=CDK_ApplySmirks("BrCCBr", "[Br:1]>>[Cl:1]")` → `ClCCCl`
+- `=CDK_ApplySmirks("Cc1ccccc1", "[C;H3:1]>>[C;H2:1]C")` → `C(C1=CC=CC=C1)C`
+- `=CDK_ApplySmirks("CC", "[Br:1]>>[Cl:1]")` → #N/A
+
+`CDK_SmirksProducts` は、一致した箇所を 1 つずつ書き換え、それぞれの生成物を一覧で返します。一覧は JSON なので、`CDK_Spill` で隣のセルに展開できます。
+
+- `=CDK_SmirksProducts("BrCC(C)Br", "[Br:1]>>[Cl:1]")` → `["ClCC(C)Br","BrCC(C)Cl"]`
+
+対称で等価な箇所も別々に書き換えるので、同じ構造が重複して並ぶことがあります。
+
+水素の数は SMIRKS に書いたとおりになり、自動では調整されません。結合が増減する原子には、変化後の水素の数を書いてください。トルエンに `[C:1]>>[C:1]C` を適用すると、隣接原子が 2 つになった炭素に水素が 3 つ残り、`[CH3](C1=CC=CC=C1)C` のようになります。`[C;H3:1]>>[C;H2:1]C` と書けばエチルベンゼンになります。
+
+省略できる第 3 引数に `"RDKIT"` を指定すると、SMIRKS を RDKit と同じように解釈し、水素の数も計算し直します。どちらの関数でも使えます。
+
+- `=CDK_ApplySmirks("Cc1ccccc1", "[C:1]>>[C:1]C", "RDKIT")` → `C(C1=CC=CC=C1)C`
+
+ほかに `"DAYLIGHT"` も指定できます。CDK のオプション名をカンマ区切りで並べることもでき、たとえば `"RECOMPUTE_HYDROGENS"` なら水素の再計算だけを行います。
+
 ## 構造の描画
 
 セルを選び、アドインのリボンタブで **Draw** を押します。**Redraw** は、シートのすべての画像を、今のセルの内容で描き直します。セルや設定を変えた後に押してください。**Hide** は画像を隠し、**Show** は再び表示します。どちらも画像を削除することはありません。

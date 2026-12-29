@@ -22,7 +22,7 @@ What the two toolkits can do that is not here yet is in [TODO.md](TODO.md). The
 RDKit add-in's functions are in
 [RDKit-Functions.md](RDKit-Functions.md).
 
-There are **106** of them.
+There are **108** of them.
 
 Contents
 --------
@@ -30,6 +30,7 @@ Contents
 - [Reading and writing](#reading-and-writing) — 5
 - [Names (OPSIN)](#names-opsin) — 4
 - [Substructures](#substructures) — 2
+- [Reactions](#reactions) — 2
 - [Scaffolds](#scaffolds) — 2
 - [Standardizing](#standardizing) — 8
 - [Mass to composition](#mass-to-composition) — 3
@@ -81,6 +82,29 @@ places. Symmetry is counted once unless the third argument says otherwise.
 | `CDK_HasSubstructMatch` | **smarts** | Says whether the molecule contains the substructure. | TRUE |
 
 The example used `"[CH3]"` for `CDK_CountSubstructMatches`; `"c1ccccc1"` for `CDK_HasSubstructMatch`.
+
+Reactions
+---------
+
+A SMIRKS says what to look for and what to turn it into. `CDK_ApplySmirks`
+changes every place it matches, all in one product; `CDK_SmirksProducts` changes one
+place at a time and lists a product for each, which CDK_Spill spreads over the cells
+beside it. Places that are equivalent by symmetry each give their own product, so the
+same structure can be listed twice. Both answer #N/A where the SMIRKS matches nowhere.
+Several reactants go in one cell, joined by a full stop.
+
+Hydrogens are not adjusted to fit unless asked: write the new count on an atom that
+gains or loses a bond, as the example does on the oxygen, or pass `"RDKIT"` as
+`options` to have the SMIRKS read the way RDKit does, which works the hydrogens out
+again. `"DAYLIGHT"` is the other preset, and CDK's own option names, such as
+`"RECOMPUTE_HYDROGENS"`, can be given separated by commas.
+
+| Function | Other arguments | What it answers | Example answer |
+|---|---|---|---|
+| `CDK_ApplySmirks` | **smirks**, options | Applies a SMIRKS transform everywhere it matches and returns the SMILES. | `CC(C)CC1=CC=C(C=C1)C(C)C(=O)OC` |
+| `CDK_SmirksProducts` | **smirks**, options | Applies a SMIRKS transform one place at a time and returns the SMILES of each product. | `["CC(C)CC1=C(C=C(C=C1)C(C)C(=O)O)F", "CC(C)CC…` |
+
+The example used `"[C:1](=[O:2])[O;H1:3]>>[C:1](=[O:2])[O;H0:3]C"` for `CDK_ApplySmirks`; `"[c;H1:1]>>[c;H0:1]F"` for `CDK_SmirksProducts`.
 
 Scaffolds
 ---------
