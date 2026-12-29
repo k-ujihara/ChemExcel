@@ -86,7 +86,7 @@
 
 ## うまく動かないとき
 
-`=CDK_Diagnostics()` と `=RDKit_Diagnostics()` は、読み込まれている関数の数、応答しているツールキットのバージョン、問題があればその内容を返します。リボンの **Status** でも同じことが分かり、アドインの記録が残るファイルの場所も表示されます。場所は `%LOCALAPPDATA%\CDK-Excel\log.txt` または `%LOCALAPPDATA%\RDKit-Excel\log.txt` です。設定は `%APPDATA%\CDK-Excel\settings.json` と、RDKit 側の同様のファイルにあります。削除すると、そのアドインは既定の設定に戻ります。
+`=CDK_Diagnostics()` と `=RDKit_Diagnostics()` は、読み込まれている関数の数、応答しているツールキットのバージョン、問題があればその内容を返します。リボンの **Status** でも同じことが分かり、アドインの記録が残るファイルの場所も表示されます。場所は `%LOCALAPPDATA%\CDK-Excel\log.txt` または `%LOCALAPPDATA%\RDKit-Excel\log.txt` です。1 MB になると、前の `log.old.txt` を置き換える形で名前を変え、新しいファイルに書き始めます。設定は `%APPDATA%\CDK-Excel\settings.json` と、RDKit 側の同様のファイルにあります。削除すると、そのアドインは既定の設定に戻ります。
 
 10 秒たっても答えが出ない関数は打ち切られ、セルに `#ERROR: RDKit_EmbedMolecule was stopped after 10 seconds.` のように表示されます。ほかのセルは通常どおり計算されます。時間を変えるには、リボンの **Preferences** を押して **Seconds allowed per function** を変更します。0 にすると無制限になります。変更はすぐに有効になり、シートに時間切れのセルがあれば、計算し直すかどうかを確認します。上限は CDK-Excel と RDKit-Excel で別々です。上限を変えるか Excel を閉じるまで、打ち切ったことは記憶されます。そのため、シートを再計算しても待たされませんが、計算のやり直しもしません。
 

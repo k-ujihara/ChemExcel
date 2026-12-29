@@ -33,7 +33,9 @@ namespace ChemExcel.AddIn
     /// <remarks>
     /// An Office add-in that fails has nowhere to say so: Excel shows no console, and
     /// a message box during startup would be worse than the fault. So the add-in writes
-    /// here instead, and the ribbon's Status button says where to look.
+    /// here instead, and the ribbon's Status button says where to look. A log that has
+    /// grown to a megabyte is put aside as log.old.txt, in place of the one before it, so
+    /// the two together stay near two megabytes and the latest entries are always there.
     /// </remarks>
     public static class ChemLog
     {
@@ -47,7 +49,7 @@ namespace ChemExcel.AddIn
         public static string Path => path;
 
         /// <summary>
-        /// Starts a log for a product, replacing one that has grown too large.
+        /// Starts a log for a product, or carries on with the one it has.
         /// </summary>
         public static void Open(string productName)
         {
@@ -61,11 +63,6 @@ namespace ChemExcel.AddIn
                 try
                 {
                     Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
-                    var file = new FileInfo(path);
-                    if (file.Exists && file.Length > MaximumBytes)
-                    {
-                        file.Delete();
-                    }
                 }
                 catch (Exception)
                 {
@@ -90,6 +87,7 @@ namespace ChemExcel.AddIn
                     return;
                 }
 
+                PutAsideWhenFull();
                 try
                 {
                     File.AppendAllText(
@@ -102,6 +100,27 @@ namespace ChemExcel.AddIn
                 {
                     path = null;
                 }
+            }
+        }
+
+        private static void PutAsideWhenFull()
+        {
+            try
+            {
+                var file = new FileInfo(path);
+                if (!file.Exists || file.Length < MaximumBytes)
+                {
+                    return;
+                }
+                string old = System.IO.Path.ChangeExtension(path, ".old.txt");
+                File.Delete(old);
+                file.MoveTo(old);
+            }
+            catch (Exception e)
+            {
+                // Somebody has one of them open, perhaps another Excel. The log grows a
+                // little longer, and the next entry tries again.
+                System.Diagnostics.Trace.WriteLine($"The log could not be put aside: {e.Message}");
             }
         }
     }

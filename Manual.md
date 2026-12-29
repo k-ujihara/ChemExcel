@@ -119,7 +119,8 @@ same question, and `=RDKit(A1, B1)` asks whichever one A1 holds.
 `=CDK_Diagnostics()` and `=RDKit_Diagnostics()` report how many functions are loaded,
 which version of the toolkit is answering, and what went wrong if anything has.
 **Status** on the ribbon says the same, and names the file each add-in keeps a record
-in: `%LOCALAPPDATA%\CDK-Excel\log.txt` or `%LOCALAPPDATA%\RDKit-Excel\log.txt`. The
+in: `%LOCALAPPDATA%\CDK-Excel\log.txt` or `%LOCALAPPDATA%\RDKit-Excel\log.txt`. At 1 MB
+it is renamed `log.old.txt`, replacing the one before, and a new one is started. The
 preferences sit beside them, in `%APPDATA%\CDK-Excel\settings.json` and its RDKit
 counterpart; deleting one returns that add-in to its defaults.
 
