@@ -28,7 +28,7 @@ using System.Windows.Forms;
 namespace ChemExcel.AddIn
 {
     /// <summary>
-    /// Lets the person choose how structures are drawn.
+    /// Lets the person choose how structures are drawn, and how long a function may take.
     /// </summary>
     /// <remarks>
     /// There is no toolkit to choose any more: CDK-Excel draws with CDK and RDKit-Excel
@@ -43,6 +43,7 @@ namespace ChemExcel.AddIn
         private readonly ComboBox coloring;
         private readonly ComboBox imageType;
         private readonly NumericUpDown minimumPixels;
+        private readonly NumericUpDown seconds;
 
         private PreferencesDialog(string title, ChemSettings settings)
         {
@@ -56,6 +57,14 @@ namespace ChemExcel.AddIn
                 TextAlign = HorizontalAlignment.Right,
             };
 
+            seconds = new NumericUpDown
+            {
+                Minimum = 0,
+                Maximum = ChemSettings.MaximumCalculationSeconds,
+                Increment = 5,
+                TextAlign = HorizontalAlignment.Right,
+            };
+
             coloring.Items.AddRange(ChemSettings.ColoringStyles);
             imageType.Items.AddRange(ChemSettings.ImageTypes);
 
@@ -64,7 +73,7 @@ namespace ChemExcel.AddIn
                 ColumnCount = 2,
                 Dock = DockStyle.Fill,
                 Padding = new Padding(12),
-                RowCount = 3,
+                RowCount = 4,
             };
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -72,12 +81,14 @@ namespace ChemExcel.AddIn
             AddRow(layout, 0, "Coloring:", coloring);
             AddRow(layout, 1, "Image type:", imageType);
             AddRow(layout, 2, "Minimum pixels:", minimumPixels);
+            AddRow(layout, 3, "Seconds allowed per function (0: no limit):", seconds);
 
             var ok = new Button { DialogResult = DialogResult.OK, Text = "OK", AutoSize = true };
             var cancel = new Button { DialogResult = DialogResult.Cancel, Text = "Cancel", AutoSize = true };
             var reset = new Button { Text = "Reset", AutoSize = true };
             reset.Click += (sender, e) => Show(
-                ChemSettings.ColoringStyles[0], ChemSettings.ImageTypes[0], DefaultMinimumPixels);
+                ChemSettings.ColoringStyles[0], ChemSettings.ImageTypes[0], DefaultMinimumPixels,
+                ChemSettings.DefaultCalculationSeconds);
 
             var buttons = new FlowLayoutPanel
             {
@@ -96,7 +107,7 @@ namespace ChemExcel.AddIn
             AcceptButton = ok;
             CancelButton = cancel;
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(420, 170);
+            ClientSize = new Size(460, 205);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -104,7 +115,8 @@ namespace ChemExcel.AddIn
             StartPosition = FormStartPosition.CenterScreen;
             Text = title;
 
-            Show(settings.ColoringStyle, settings.ImageType, settings.MinimumEdgePixels);
+            Show(settings.ColoringStyle, settings.ImageType, settings.MinimumEdgePixels,
+                settings.CalculationTimeoutSeconds);
         }
 
         private static void AddRow(TableLayoutPanel layout, int row, string caption, Control editor)
@@ -121,17 +133,18 @@ namespace ChemExcel.AddIn
             layout.Controls.Add(editor, 1, row);
         }
 
-        private void Show(string style, string type, int pixels)
+        private void Show(string style, string type, int pixels, int allowed)
         {
             coloring.SelectedItem = style;
             imageType.SelectedItem = type;
             minimumPixels.Value = Math.Min(Math.Max(pixels, minimumPixels.Minimum), minimumPixels.Maximum);
+            seconds.Value = Math.Min(Math.Max(allowed, seconds.Minimum), seconds.Maximum);
         }
 
         /// <summary>
         /// Shows the dialog and, if the person accepts, saves what they chose.
         /// </summary>
-        /// <returns>Whether anything was changed.</returns>
+        /// <returns>Whether the person accepted.</returns>
         public static bool Edit(string title, ChemSettings settings)
         {
             using (var dialog = new PreferencesDialog(title, settings))
@@ -144,6 +157,7 @@ namespace ChemExcel.AddIn
                 settings.ColoringStyle = (string)dialog.coloring.SelectedItem;
                 settings.ImageType = (string)dialog.imageType.SelectedItem;
                 settings.MinimumEdgePixels = (int)dialog.minimumPixels.Value;
+                settings.CalculationTimeoutSeconds = (int)dialog.seconds.Value;
                 settings.Save();
                 return true;
             }

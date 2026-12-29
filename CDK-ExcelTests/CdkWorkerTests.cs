@@ -41,6 +41,88 @@ namespace CDKExcel.Tests
         }
 
         [TestMethod]
+        public void AnSdRecordHasACxSmilesThatKeepsItsHydrogensAndIsNotSanitized()
+        {
+            // Hydrogen fluoride with its hydrogen drawn, then nitromethane with the
+            // five-valent nitrogen that sanitizing would turn into separate charges.
+            string file = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(file, string.Join("\n",
+                    "HF", "", "",
+                    "  2  1  0  0  0  0  0  0  0  0999 V2000",
+                    "    0.0000    0.0000    0.0000 F   0  0",
+                    "    1.0000    0.0000    0.0000 H   0  0",
+                    "  1  2  1  0",
+                    "M  END", ">  <ID>", "one", "", "$$$$",
+                    "nitromethane", "", "",
+                    "  4  3  0  0  0  0  0  0  0  0999 V2000",
+                    "    0.0000    0.0000    0.0000 C   0  0",
+                    "    1.5000    0.0000    0.0000 N   0  0",
+                    "    2.2500    1.2990    0.0000 O   0  0",
+                    "    2.2500   -1.2990    0.0000 O   0  0",
+                    "  1  2  1  0", "  2  3  2  0", "  2  4  2  0",
+                    "M  END", "$$$$", ""));
+
+                var handle = (double)worker.Call("$sdf_open", file);
+                var first = worker.CallForJson("$sdf_next", handle);
+                var second = worker.CallForJson("$sdf_next", handle);
+                worker.Call("$sdf_close", handle);
+
+                CollectionAssert.Contains(new[] { "[H]F", "F[H]" }, first.Value<string>("cxsmiles"));
+                Assert.AreEqual("one", first["fields"][0].Value<string>("value"));
+                Assert.AreEqual("CN(=O)=O", second.Value<string>("cxsmiles"));
+            }
+            finally
+            {
+                File.Delete(file);
+            }
+        }
+
+        [TestMethod]
+        public void TheCxSmilesOfAnSdRecordHasItsStereoButNoCoordinates()
+        {
+            // The chiral flag is not set, which makes this a racemate: that is the "r".
+            string file = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(file, string.Join("\n",
+                    "alanine", "", "",
+                    "  6  5  0  0  0  0  0  0  0  0999 V2000",
+                    "    1.5000    1.2990    0.0000 C   0  0",
+                    "    0.7500    0.0000    0.0000 C   0  0",
+                    "    1.5000   -1.2990    0.0000 N   0  0",
+                    "   -0.7500    0.0000    0.0000 C   0  0",
+                    "   -1.5000    1.2990    0.0000 O   0  0",
+                    "   -1.5000   -1.2990    0.0000 O   0  0",
+                    "  2  1  1  6", "  2  3  1  0", "  2  4  1  0", "  4  5  2  0", "  4  6  1  0",
+                    "M  END", "$$$$", ""));
+
+                var handle = (double)worker.Call("$sdf_open", file);
+                var record = worker.CallForJson("$sdf_next", handle);
+                worker.Call("$sdf_close", handle);
+
+                Assert.AreEqual("C[C@H](N)C(=O)O |r|", record.Value<string>("cxsmiles"));
+            }
+            finally
+            {
+                File.Delete(file);
+            }
+        }
+
+        [TestMethod]
+        public void ACallThatTakesTooLongIsStoppedAndTheNextOneIsAnswered()
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var stopped = Assert.ThrowsExactly<WorkerTimeoutException>(() =>
+                worker.CallWithin(TimeSpan.FromSeconds(1), "CDK_Generate3D", new string('C', 700)));
+
+            Assert.AreEqual("CDK_Generate3D was stopped after 1 seconds.", stopped.Message);
+            Assert.IsTrue(watch.Elapsed < TimeSpan.FromSeconds(20));
+            Assert.AreEqual(46.07, Convert.ToDouble(worker.Call("CDK_MolecularWeight", "CCO")), 0.01);
+        }
+
+        [TestMethod]
         public void ADescriptorIsComputed()
         {
             // Toluene. CDK's own value, which has not moved for many releases.

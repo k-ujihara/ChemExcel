@@ -41,6 +41,106 @@ namespace RDKitExcel.Tests
         }
 
         [TestMethod]
+        public void AnSdRecordHasACxSmilesThatKeepsItsHydrogensAndIsNotSanitized()
+        {
+            // Hydrogen fluoride with its hydrogen drawn, then nitromethane with the
+            // five-valent nitrogen that sanitizing would turn into separate charges.
+            string file = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(file, string.Join("\n",
+                    "HF", "", "",
+                    "  2  1  0  0  0  0  0  0  0  0999 V2000",
+                    "    0.0000    0.0000    0.0000 F   0  0",
+                    "    1.0000    0.0000    0.0000 H   0  0",
+                    "  1  2  1  0",
+                    "M  END", ">  <ID>", "one", "", "$$$$",
+                    "nitromethane", "", "",
+                    "  4  3  0  0  0  0  0  0  0  0999 V2000",
+                    "    0.0000    0.0000    0.0000 C   0  0",
+                    "    1.5000    0.0000    0.0000 N   0  0",
+                    "    2.2500    1.2990    0.0000 O   0  0",
+                    "    2.2500   -1.2990    0.0000 O   0  0",
+                    "  1  2  1  0", "  2  3  2  0", "  2  4  2  0",
+                    "M  END", "$$$$", ""));
+
+                var handle = (double)worker.Call("$sdf_open", file);
+                var first = worker.CallForJson("$sdf_next", handle);
+                var second = worker.CallForJson("$sdf_next", handle);
+                worker.Call("$sdf_close", handle);
+
+                CollectionAssert.Contains(new[] { "[H]F", "F[H]" }, first.Value<string>("cxsmiles"));
+                Assert.AreEqual("one", first["fields"][0].Value<string>("value"));
+                Assert.AreEqual("CN(=O)=O", second.Value<string>("cxsmiles"));
+            }
+            finally
+            {
+                File.Delete(file);
+            }
+        }
+
+        [TestMethod]
+        public void TheCxSmilesOfAnSdRecordHasItsStereoButNoCoordinates()
+        {
+            // Alanine marked as a racemate, an "and" group of one centre.
+            string file = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(file, string.Join("\n",
+                    "alanine", "", "",
+                    "  0  0  0  0  0  0  0  0  0  0999 V3000",
+                    "M  V30 BEGIN CTAB", "M  V30 COUNTS 6 5 0 0 0", "M  V30 BEGIN ATOM",
+                    "M  V30 1 C 1.5 1.299 0 0", "M  V30 2 C 0.75 0 0 0", "M  V30 3 N 1.5 -1.299 0 0",
+                    "M  V30 4 C -0.75 0 0 0", "M  V30 5 O -1.5 1.299 0 0", "M  V30 6 O -1.5 -1.299 0 0",
+                    "M  V30 END ATOM", "M  V30 BEGIN BOND",
+                    "M  V30 1 1 2 1 CFG=3", "M  V30 2 1 2 3", "M  V30 3 1 2 4", "M  V30 4 2 4 5", "M  V30 5 1 4 6",
+                    "M  V30 END BOND", "M  V30 BEGIN COLLECTION", "M  V30 MDLV30/STERAC1 ATOMS=(1 2)",
+                    "M  V30 END COLLECTION", "M  V30 END CTAB", "M  END", "$$$$", ""));
+
+                var handle = (double)worker.Call("$sdf_open", file);
+                var record = worker.CallForJson("$sdf_next", handle);
+                worker.Call("$sdf_close", handle);
+
+                Assert.AreEqual("C[C@H](N)C(=O)O |&1:1|", record.Value<string>("cxsmiles"));
+            }
+            finally
+            {
+                File.Delete(file);
+            }
+        }
+
+        [TestMethod]
+        public void ALargeMoleculeIsEmbeddedAtTheSecondTry()
+        {
+            // Twenty alanines, which embed only from random coordinates.
+            string peptide = string.Concat(Enumerable.Repeat("N[C@@H](C)C(=O)", 20)) + "O";
+
+            var block = worker.Call("RDKit_EmbedMolecule", peptide) as string;
+
+            StringAssert.Contains(block, "M  END");
+        }
+
+        [TestMethod]
+        public void AMoleculeThatCannotBeEmbeddedSaysSo()
+        {
+            // Norbornane with its bridge on opposite faces, which cannot be built.
+            Assert.AreEqual("#ERROR: No 3D coordinates could be generated for this molecule.",
+                worker.Call("RDKit_EmbedMolecule", "C1C[C@@H]2CC[C@@H]1C2"));
+        }
+
+        [TestMethod]
+        public void ACallThatTakesTooLongIsStoppedAndTheNextOneIsAnswered()
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var stopped = Assert.ThrowsExactly<WorkerTimeoutException>(() =>
+                worker.CallWithin(TimeSpan.FromSeconds(1), "RDKit_EmbedMolecule", new string('C', 700)));
+
+            Assert.AreEqual("RDKit_EmbedMolecule was stopped after 1 seconds.", stopped.Message);
+            Assert.IsTrue(watch.Elapsed < TimeSpan.FromSeconds(20));
+            Assert.AreEqual(46.07, Convert.ToDouble(worker.Call("RDKit_MolWt", "CCO")), 0.01);
+        }
+
+        [TestMethod]
         public void ADescriptorIsComputed()
         {
             double logP = Convert.ToDouble(worker.Call("RDKit_MolLogP", "c1ccccc1C"));

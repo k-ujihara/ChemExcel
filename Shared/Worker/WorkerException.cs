@@ -47,4 +47,20 @@ namespace ChemExcel.Worker
         {
         }
     }
+
+    /// <summary>The call took longer than it was allowed, and the worker was ended.</summary>
+    [Serializable]
+    public class WorkerTimeoutException : WorkerException
+    {
+        public WorkerTimeoutException(string message)
+            : base(message)
+        {
+        }
+
+        protected WorkerTimeoutException(System.Runtime.Serialization.SerializationInfo info,
+                                         System.Runtime.Serialization.StreamingContext context)
+            : base(info, context)
+        {
+        }
+    }
 }

@@ -308,7 +308,8 @@ flowchart TB
     style na fill:#fce8e6,stroke:#c5534a
 ```
 
-A worker that dies is not restarted eagerly; the next call starts a new one. A
+A worker that dies is not restarted eagerly; the next call starts a new one. The same
+happens to one that is ended because a worksheet function ran out of time. A
 worksheet recovers by recalculating, which is a thing people already know how to
 do.
 

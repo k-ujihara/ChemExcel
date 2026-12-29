@@ -213,12 +213,24 @@ namespace ChemExcel.AddIn
         }
 
         /// <summary>
-        /// Lets the person change how structures are drawn, and offers to redraw what
-        /// is already on the sheet so that the change is visible at once.
+        /// Lets the person change how structures are drawn and how long a function may
+        /// take, and offers to bring what is already on the sheet up to date, so that the
+        /// change is visible at once.
         /// </summary>
         public void EditPreferences()
         {
+            var drawing = (Settings.ColoringStyle, Settings.ImageType, Settings.MinimumEdgePixels);
+            int seconds = Settings.CalculationTimeoutSeconds;
             if (!PreferencesDialog.Edit($"{ProductName}: preferences", Settings))
+            {
+                return;
+            }
+
+            if (Settings.CalculationTimeoutSeconds != seconds)
+            {
+                Run(OfferToTryAgain);
+            }
+            if (drawing.Equals((Settings.ColoringStyle, Settings.ImageType, Settings.MinimumEdgePixels)))
             {
                 return;
             }
@@ -229,6 +241,31 @@ namespace ChemExcel.AddIn
             if (redraw == DialogResult.Yes)
             {
                 UpdatePictures();
+            }
+        }
+
+        /// <summary>
+        /// Offers to calculate the cells of this sheet that ran out of time again. The
+        /// worksheet functions take up the new limit by themselves, but Excel sees no
+        /// reason to ask them again.
+        /// </summary>
+        private void OfferToTryAgain()
+        {
+            Excel.Range cells = Application.ActiveSheet is Excel.Worksheet sheet
+                ? ExcelTool.OutOfTimeCells(Application, sheet)
+                : null;
+            if (cells == null)
+            {
+                return;
+            }
+
+            DialogResult again = MessageBox.Show(
+                $"{cells.Count} cells on this sheet ran out of time. Calculate them again with the new limit?",
+                ProductName, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (again == DialogResult.Yes)
+            {
+                cells.Dirty();
+                Application.Calculate();
             }
         }
 

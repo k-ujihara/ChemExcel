@@ -20,6 +20,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using ChemExcel.AddIn;
 using ChemExcel.Worker;
 using ExcelDna.Integration;
 using Newtonsoft.Json;
@@ -30,6 +31,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using System.Threading;
 
 namespace ChemExcel.ExcelDna
 {
@@ -52,6 +54,9 @@ namespace ChemExcel.ExcelDna
         private WorkerClient worker;
         private WorkerManifest manifest;
         private string startupError;
+        private TimeSpan limit = Timeout.InfiniteTimeSpan;
+        private DateTime settingsSaved;
+        private int settingsLookedAt;
         private int registeredCount;
 
         public ToolkitAddIn(string productName, Func<WorkerLaunch> describeWorker)
@@ -81,6 +86,7 @@ namespace ChemExcel.ExcelDna
         /// </summary>
         public void Open()
         {
+            ReadSettings();
             try
             {
                 manifest = ReadManifest();
@@ -91,6 +97,40 @@ namespace ChemExcel.ExcelDna
                 // Excel must still open. The diagnostics function explains what is wrong.
                 startupError = e.Message;
                 Trace.WriteLine($"{productName} could not register its functions: {e}");
+            }
+        }
+
+        private void ReadSettings()
+        {
+            settingsLookedAt = Environment.TickCount;
+            settingsSaved = ChemSettings.LastSaved(productName);
+            limit = ChemSettings.Load(productName).CalculationLimit;
+        }
+
+        /// <summary>
+        /// Takes up a limit changed in the ribbon's preferences, which belong to the other
+        /// half of the application, without Excel having to be started again.
+        /// </summary>
+        private void FollowSettings()
+        {
+            // A recalculation can ask for a hundred thousand remembered answers, and looking
+            // at the file for each would cost more than the answers do.
+            if (unchecked(Environment.TickCount - settingsLookedAt) < 1000)
+            {
+                return;
+            }
+            settingsLookedAt = Environment.TickCount;
+            if (ChemSettings.LastSaved(productName) == settingsSaved)
+            {
+                return;
+            }
+
+            TimeSpan before = limit;
+            ReadSettings();
+            if (limit != before)
+            {
+                // What ran out of time under the old limit deserves another try.
+                cache.Forget(answer => answer is string text && CellText.IsWarning(text));
             }
         }
 
@@ -123,6 +163,16 @@ namespace ChemExcel.ExcelDna
         /// </summary>
         public object Invoke(string function, object[] rawArguments)
         {
+            // Handed on as it is, so that the last cell of a chain says what went wrong
+            // in the first. An Excel error value has no room for a reason.
+            string warning = CellText.WarningIn(rawArguments);
+            if (warning != null)
+            {
+                return warning;
+            }
+
+            FollowSettings();
+
             object[] arguments;
             try
             {
@@ -135,12 +185,32 @@ namespace ChemExcel.ExcelDna
 
             try
             {
-                return ToExcel(cache.Get(function, arguments, () => Worker.Call(function, arguments)));
+                return ToExcel(cache.Get(function, arguments, () => Ask(function, arguments)));
             }
             catch (WorkerException e)
             {
                 Trace.WriteLine($"{function}: {e.Message}");
                 return ExcelError.ExcelErrorValue;
+            }
+        }
+
+        /// <summary>
+        /// Asks the worker, for no longer than the person allows.
+        /// </summary>
+        /// <remarks>
+        /// Running out of time is an answer like any other, so the cell says so, and it is
+        /// remembered: otherwise each recalculation would wait as long all over again.
+        /// </remarks>
+        private object Ask(string function, object[] arguments)
+        {
+            try
+            {
+                return Worker.CallWithin(limit, function, arguments);
+            }
+            catch (WorkerTimeoutException e)
+            {
+                Trace.WriteLine($"{productName}: {e.Message}");
+                return CellText.Error(e.Message);
             }
         }
 
@@ -181,6 +251,12 @@ namespace ChemExcel.ExcelDna
         }
 
         private static object ToExcel(object value)
+        {
+            object answer = Convert(value);
+            return answer is string text ? CellText.Fit(text) : answer;
+        }
+
+        private static object Convert(object value)
         {
             switch (value)
             {

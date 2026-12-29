@@ -46,6 +46,16 @@ namespace ChemExcel.Tests
         }
 
         [TestMethod]
+        public void ACalculationHasTenSecondsUnlessToldOtherwise()
+        {
+            ChemSettings settings = Defaults();
+            Assert.AreEqual(System.TimeSpan.FromSeconds(10), settings.CalculationLimit);
+
+            settings.CalculationTimeoutSeconds = 0;
+            Assert.AreEqual(System.Threading.Timeout.InfiniteTimeSpan, settings.CalculationLimit);
+        }
+
+        [TestMethod]
         public void ResetPutsEverythingBack()
         {
             ChemSettings settings = Defaults();

@@ -22,8 +22,10 @@
     <!-- The settings are shared, and their own tests are too; the rest of the
          add-in code needs Excel, which a test run does not have. -->
     <Compile Include="..\Shared\AddIn\ChemSettings.cs" LinkBase="Shared\AddIn" />
+    <Compile Include="..\Shared\AddIn\ChemLog.cs" LinkBase="Shared\AddIn" />
     <!-- Spill only needs Excel's types, not Excel, so it can be tested here. -->
     <Compile Include="..\Shared\ExcelDna\Spill.cs" LinkBase="Shared\ExcelDna" />
+    <Compile Include="..\Shared\ExcelDna\CellText.cs" LinkBase="Shared\ExcelDna" />
   </ItemGroup>
 
   <ItemGroup>

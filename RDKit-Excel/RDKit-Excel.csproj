@@ -38,6 +38,8 @@
 
     <Compile Include="..\Shared\Worker\*.cs" LinkBase="Shared\Worker" />
     <Compile Include="..\Shared\ExcelDna\*.cs" LinkBase="Shared\ExcelDna" />
+    <!-- The two halves of the application read one settings file. -->
+    <Compile Include="..\Shared\AddIn\ChemSettings.cs" LinkBase="Shared\AddIn" />
   </ItemGroup>
 
   <ItemGroup>

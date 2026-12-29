@@ -66,6 +66,13 @@ A formula given something that is not a molecule gives `#VALUE!`. One that canno
 answered for this molecule — a shape descriptor asked for a structure with no
 coordinates, say — gives `#N/A`.
 
+A cell holds 32,767 characters, and Excel would cut a longer answer short without saying
+so. The cell shows a warning in its place, such as
+`#TOO LONG: 40,123 characters; a cell holds 32,767`. A function of the add-in given that
+cell answers with the same warning, so the reason follows through to the last cell. The
+warning is text and not one of Excel's errors, so `ISERROR` does not find it, and
+`AVERAGE` and `SUM` over a range leave it out; `=LEFT(A1,9)="#TOO LONG"` finds it.
+
 A descriptor with several values answers with a JSON array in the one cell:
 
 ```
@@ -112,9 +119,18 @@ same question, and `=RDKit(A1, B1)` asks whichever one A1 holds.
 `=CDK_Diagnostics()` and `=RDKit_Diagnostics()` report how many functions are loaded,
 which version of the toolkit is answering, and what went wrong if anything has.
 **Status** on the ribbon says the same, and names the file each add-in keeps a record
-in: `%LOCALAPPDATA%\CDK-Excel\log.txt` or `%LOCALAPPDATA%\RDKit-Excel\log.txt`. The
+in: `%LOCALAPPDATA%\CDK-Excel\log.txt` or `%LOCALAPPDATA%\RDKit-Excel\log.txt`. At 1 MB
+it is renamed `log.old.txt`, replacing the one before, and a new one is started. The
 preferences sit beside them, in `%APPDATA%\CDK-Excel\settings.json` and its RDKit
 counterpart; deleting one returns that add-in to its defaults.
+
+A function that has not answered after 10 seconds is stopped, and its cell says so:
+`#ERROR: RDKit_EmbedMolecule was stopped after 10 seconds.` The other cells are calculated
+as usual. To allow more or less time, press **Preferences** on the ribbon and change
+**Seconds allowed per function**; 0 means no limit. It takes effect at once, and the
+add-in offers to calculate the cells of the sheet that ran out of time again. CDK-Excel and
+RDKit-Excel each have their own limit. Until the limit is changed or Excel is closed, the
+answer is remembered, so recalculating the sheet neither waits nor tries again.
 
 ## Putting molecules into one form
 
@@ -353,6 +369,14 @@ optional step count and say so rather than returning a geometry that is still mo
 `RDKit_EmbedMolecule` can also settle its own result, with `TRUE` as its third
 argument, which saves a cell.
 
+A large molecule often fails at first, and `RDKit_EmbedMolecule` then tries again from
+random coordinates, which takes about twice as long: some seconds for a few hundred atoms,
+and far longer beyond that. That can be more than the ten seconds a function is given,
+which [can be changed](#when-something-is-wrong). If the second try fails too, the cell says
+`#ERROR: No 3D coordinates could be generated for this molecule.`, and a function given
+that cell answers with the same text. Like `#TOO LONG`, it is text that `ISERROR` does not
+find; `=LEFT(A1,7)="#ERROR:"` does.
+
 Either MMFF variant can be asked for, as the third argument:
 
 ```
@@ -395,7 +419,7 @@ picture on the sheet again from what its cell says now, which is what to press a
 editing the cells or changing the settings. **Hide** puts the pictures out of sight
 and **Show** brings them back, neither of them deleting anything.
 
-**Preferences** chooses the image format and the colours. There is no longer a toolkit
+**Preferences** chooses the image format and the colours, and how long a function may take. There is no longer a toolkit
 to choose: CDK-Excel draws with CDK and RDKit-Excel with RDKit, which is the point of
 their being separate.
 
@@ -421,6 +445,16 @@ here.
 ## Reading an SD file
 
 Press **Import SD file** and choose one. It arrives on a new sheet, one row per record,
-with a column for the title, a column for the MOL block, and a column for each data
-field. Records are read one at a time, so a large file can be imported and a long
-import can be stopped part way.
+with a column for the title, a column for the MOL block, a column for the CXSMILES, and a
+column for each data field. Records are read one at a time, so a large file can be
+imported and a long import can be stopped part way.
+
+The CXSMILES is of the structure as the file has it: hydrogens drawn in the file stay in
+it, and nothing is sanitized, so charges, bonds and unusual valences are left
+alone. It can therefore differ from what `RDKit_Smiles` or `CDK_SMILES` gives for the
+same molecule. What plain SMILES cannot say, such as which centres are racemic, follows
+between bars, as in `C[C@H](N)C(=O)O |&1:1|`; the coordinates are left out. The cell is
+empty when no CXSMILES can be written.
+
+A MOL block, a CXSMILES or a data field too long for a cell is replaced by the same `#TOO LONG`
+warning that a function gives. The rest of the record is read as usual.

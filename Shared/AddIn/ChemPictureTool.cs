@@ -98,7 +98,7 @@ namespace ChemExcel.AddIn
         {
             try
             {
-                string text = Convert.ToString(cell.Text);
+                string text = ExcelTool.TextOf(cell);
                 if (string.IsNullOrEmpty(text))
                 {
                     return;
@@ -193,7 +193,7 @@ namespace ChemExcel.AddIn
                     placement.Shape.Delete();
 
                     using (TempFile picture = pictures.Generate(
-                        Convert.ToString(cell.Text), Convert.ToDouble(cell.Width),
+                        ExcelTool.TextOf(cell), Convert.ToDouble(cell.Width),
                         Convert.ToDouble(cell.Height)))
                     {
                         if (picture == null)
