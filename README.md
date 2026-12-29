@@ -42,7 +42,7 @@ ChemExcel is the name of this repository. What you install is one or more of the
 | **SD file import, 3D, clean-up** | Yes | Yes | No |
 | **Reactions** | No | Yes | Yes |
 | **Install** | `CDK-Excel.msi`, as administrator | `RDKit-Excel.msi`, as administrator | [From its site](https://k-ujihara.github.io/ChemExcel/), no administrator |
-| **Needs** | 64-bit Excel for Windows | 64-bit Excel for Windows | Excel for Windows with Microsoft 365 |
+| **Needs** | 64-bit Excel for Windows | 64-bit Excel for Windows | Excel for Windows with Microsoft 365, or Excel on the web |
 
 Which one to choose:
 
