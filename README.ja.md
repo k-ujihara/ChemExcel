@@ -36,7 +36,7 @@ ChemExcel はこのリポジトリの名前です。実際にインストール�
 | **これだけの機能** | 名称から構造への変換、CDK の記述子 | 構造アラート、力場、`fr_` と VSA の記述子 | セルの値としての構造 |
 | **構造の表示** | セルの上に重ねた画像 | セルの上に重ねた画像 | セルの値そのもの |
 | **SD ファイルの取り込み、3D、標準化** | あり | あり | なし |
-| **反応** | なし | あり | あり |
+| **反応** | あり | あり | あり |
 | **インストール** | [`CDK-Excel.msi`](https://github.com/k-ujihara/ChemExcel/releases/latest/download/CDK-Excel.msi) をダウンロードして実行(管理者権限が必要) | [`RDKit-Excel.msi`](https://github.com/k-ujihara/ChemExcel/releases/latest/download/RDKit-Excel.msi) をダウンロードして実行(管理者権限が必要) | [サイトから](https://k-ujihara.github.io/ChemExcel/ja.html)(管理者権限は不要) |
 | **必要なもの** | 64 ビット版の Windows と、64 ビット版または 32 ビット版の Excel | 64 ビット版の Windows と、64 ビット版または 32 ビット版の Excel | Microsoft 365 の Excel for Windows、または Excel on the web |
 

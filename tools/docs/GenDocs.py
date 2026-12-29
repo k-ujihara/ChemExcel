@@ -8,6 +8,8 @@ EXTRA = {
     "CDK_WeightOfElement": ["C"],
     "CDK_HasSubstructMatch": ["c1ccccc1"],
     "CDK_CountSubstructMatches": ["[CH3]"],
+    "CDK_ApplySmirks": ["[C:1](=[O:2])[O;H1:3]>>[C:1](=[O:2])[O;H0:3]C"],
+    "CDK_SmirksProducts": ["[c;H1:1]>>[c;H0:1]F"],
     "CDK_BCUTWithIndex": ["1"],
     "RDKit_HasSubstructMatch": ["c1ccccc1"],
     "RDKit_CountSubstructMatches": ["[CH3]"],
@@ -41,6 +43,7 @@ def group_of(name, description, toolkit):
                      "PatternFingerprint", "MorganFingerprint")),
         ("Structural alerts", lambda: "StructuralAlert" in n),
         ("Substructures", lambda: "Substruct" in n or n == "Smarts"),
+        ("Reactions", lambda: n in ("ApplySmirks", "SmirksProducts")),
         ("Reading and writing", lambda: n in (
             "SMILES", "Smiles", "CXSmiles", "MolBlock", "InChI", "InChIKey", "MolFormula",
             "PDBBlock", "XYZBlock", "TPLBlock", "AddHs", "RemoveHs", "Generate3D",
@@ -75,7 +78,7 @@ def group_of(name, description, toolkit):
     return "Everything else"
 
 
-ORDER = ["Reading and writing", "Names (OPSIN)", "Substructures",
+ORDER = ["Reading and writing", "Names (OPSIN)", "Substructures", "Reactions",
          "Structural alerts", "Scaffolds", "Standardizing",
          "Mass to composition", "Mass and composition",
          "Lipophilicity and solubility", "Counting what is there",

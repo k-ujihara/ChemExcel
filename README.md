@@ -40,7 +40,7 @@ ChemExcel is the name of this repository. What you install is one or more of the
 | **Only here** | Names into structures, CDK's descriptors | Structural alerts, force fields, `fr_` and VSA descriptors | Structures as cell values |
 | **Structures** | Pictures over the cells | Pictures over the cells | The value of the cell itself |
 | **SD file import, 3D, clean-up** | Yes | Yes | No |
-| **Reactions** | No | Yes | Yes |
+| **Reactions** | Yes | Yes | Yes |
 | **Install** | Download [`CDK-Excel.msi`](https://github.com/k-ujihara/ChemExcel/releases/latest/download/CDK-Excel.msi), run as administrator | Download [`RDKit-Excel.msi`](https://github.com/k-ujihara/ChemExcel/releases/latest/download/RDKit-Excel.msi), run as administrator | [From its site](https://k-ujihara.github.io/ChemExcel/), no administrator |
 | **Needs** | Excel for Windows, 64-bit or 32-bit, on 64-bit Windows | Excel for Windows, 64-bit or 32-bit, on 64-bit Windows | Excel for Windows with Microsoft 365, or Excel on the web |
 

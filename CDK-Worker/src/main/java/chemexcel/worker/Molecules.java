@@ -39,6 +39,7 @@ import org.openscience.cdk.interfaces.IChemFile;
 import org.openscience.cdk.interfaces.IChemObjectBuilder;
 import org.openscience.cdk.interfaces.IReaction;
 import org.openscience.cdk.io.CMLReader;
+import org.openscience.cdk.isomorphism.Transform;
 import org.openscience.cdk.io.MDLV2000Reader;
 import org.openscience.cdk.io.MDLV2000Writer;
 import org.openscience.cdk.io.MDLV3000Reader;
@@ -54,6 +55,8 @@ import org.openscience.cdk.smiles.SmilesParser;
 import org.openscience.cdk.tools.CDKHydrogenAdder;
 import org.openscience.cdk.modeling.builder3d.ModelBuilder3D;
 import org.openscience.cdk.smarts.SmartsPattern;
+import org.openscience.cdk.smirks.Smirks;
+import org.openscience.cdk.smirks.SmirksOption;
 import org.openscience.cdk.tools.manipulator.AtomContainerManipulator;
 import org.openscience.cdk.tools.manipulator.ChemFileManipulator;
 
@@ -61,10 +64,14 @@ import java.io.ByteArrayInputStream;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Reading molecules from the text in a worksheet cell, and turning results back into
@@ -111,6 +118,17 @@ public final class Molecules {
                 }
             });
 
+    /** The SMIRKS transforms seen so far, kept for the same reason. */
+    private static final Map<String, Transform> SMIRKS = Collections.synchronizedMap(
+            new LinkedHashMap<String, Transform>(64, 0.75f, true) {
+                private static final long serialVersionUID = 1L;
+
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, Transform> eldest) {
+                    return size() > 256;
+                }
+            });
+
     private Molecules() {
     }
 
@@ -126,6 +144,56 @@ public final class Molecules {
             SMARTS.put(text, pattern);
         }
         return pattern;
+    }
+
+    /**
+     * The transform this SMIRKS stands for, read the way the options say. The molecule
+     * it is applied to has to go through {@link SmartsPattern#prepare} first.
+     */
+    public static Transform smirks(String text, String options) throws WorkerException {
+        Set<SmirksOption> chosen = smirksOptions(options);
+        String key = chosen + " " + text;
+        Transform transform = SMIRKS.get(key);
+        if (transform == null) {
+            transform = new Transform();
+            boolean read;
+            try {
+                read = Smirks.parse(transform, text, chosen);
+            } catch (Exception e) {
+                throw new WorkerException("Cannot read '" + text + "' as SMIRKS: "
+                        + e.getMessage(), e);
+            }
+            if (!read) {
+                throw new WorkerException("Cannot read '" + text + "' as SMIRKS: "
+                        + transform.message());
+            }
+            SMIRKS.put(key, transform);
+        }
+        return transform;
+    }
+
+    /** CDK's own names for its options, separated by commas; none is CDK's default. */
+    private static Set<SmirksOption> smirksOptions(String names) throws WorkerException {
+        Set<SmirksOption> chosen = EnumSet.noneOf(SmirksOption.class);
+        for (String part : names.split(",")) {
+            String name = part.trim().toUpperCase(Locale.ROOT);
+            if (name.isEmpty()) {
+                continue;
+            }
+            if (name.equals("RDKIT")) {
+                chosen.addAll(SmirksOption.RDKIT);
+            } else if (name.equals("DAYLIGHT")) {
+                chosen.addAll(SmirksOption.DAYLIGHT);
+            } else {
+                try {
+                    chosen.add(SmirksOption.valueOf(name));
+                } catch (IllegalArgumentException e) {
+                    throw new WorkerException("'" + part.trim() + "' is not a SMIRKS option. Use RDKIT, "
+                            + "DAYLIGHT, or any of " + Arrays.toString(SmirksOption.values()) + ".", e);
+                }
+            }
+        }
+        return chosen;
     }
 
     /**
