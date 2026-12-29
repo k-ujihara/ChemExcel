@@ -23,8 +23,9 @@ structures as the values of cells. Everything is calculated inside Excel: molecu
   <tr><td><code>=RDKIT.TPSA(A1)</code></td><td>Its topological polar surface area</td></tr>
 </table>
 <h2>Install</h2>
-<p>For Excel for Windows with Microsoft 365. It needs no administrator.</p>
+<p>For Excel for Windows with Microsoft 365, and for Excel on the web. It needs no administrator.</p>
 <p><a class="download" href="RDKit-for-Excel.zip">Download RDKit-for-Excel.zip</a></p>
+<h3>Excel for Windows</h3>
 <ol>
   <li>Extract all of the zip file.</li>
   <li>Double-click <code>register.cmd</code>.</li>
@@ -32,6 +33,16 @@ structures as the values of cells. Everything is calculated inside Excel: molecu
   <li>Enter <code>=RDKIT.STRUCTURE("c1ccccc1C")</code>. A picture of toluene appears.</li>
 </ol>
 <p>To remove it, double-click <code>unregister.cmd</code> and start Excel again.</p>
+<h3>Excel on the web</h3>
+<ol>
+  <li>Extract <code>manifest.xml</code> from the zip file. <code>register.cmd</code> is not needed.</li>
+  <li>Open a workbook in Excel on the web and choose <b>Home</b> &gt; <b>Add-ins</b> &gt; <b>More Settings</b>.</li>
+  <li>Choose <b>Upload My Add-in</b>, select <code>manifest.xml</code>, and choose <b>Upload</b>.</li>
+  <li>Enter <code>=RDKIT.STRUCTURE("c1ccccc1C")</code>. A picture of toluene appears.</li>
+</ol>
+<p>The browser remembers the add-in. Upload it again in another browser, or after clearing the browser's cache.
+The calculation runs in your browser, but the workbook itself is kept in the cloud, as always in Excel on the web.</p>
+<h3>Good to know</h3>
 <p>Pictures in cells rely on a preview feature of Excel, and may not appear in every version.</p>
 
 <footer>
