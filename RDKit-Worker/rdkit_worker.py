@@ -1447,9 +1447,46 @@ _SDF_SESSIONS = {}
 _NEXT_SDF_HANDLE = [1]
 
 
+def _as_drawn(molecule):
+    """Works out the stereochemistry of an unsanitized molecule, and changes nothing else.
+
+    The hydrogens, the charges and the bonds stay as the file has them. The rings and the
+    stereochemistry have to be known before the molecule can be written out properly.
+    """
+    molecule.UpdatePropertyCache(strict=False)
+    Chem.FastFindRings(molecule)
+    for bond in molecule.GetBonds():
+        # A bond the file calls aromatic makes its atoms aromatic too. Without that the
+        # SMILES has capital letters joined by colons.
+        if bond.GetIsAromatic() or bond.GetBondType() == Chem.BondType.AROMATIC:
+            bond.SetIsAromatic(True)
+            bond.GetBeginAtom().SetIsAromatic(True)
+            bond.GetEndAtom().SetIsAromatic(True)
+    Chem.AssignStereochemistry(molecule, cleanIt=True, force=True)
+
+
+def _sdf_mol_block(molecule):
+    try:
+        return Chem.MolToMolBlock(molecule)
+    except Exception:
+        # Aromatic bonds that no Kekule form fits are written as they are.
+        return Chem.MolToMolBlock(molecule, kekulize=False)
+
+
+def _sdf_cxsmiles(molecule):
+    """The CXSMILES, without the coordinates: the MOL block beside it has those."""
+    try:
+        return Chem.MolToCXSmiles(molecule, Chem.SmilesWriteParams(),
+                                  int(Chem.CXSmilesFields.CX_ALL_BUT_COORDS))
+    except Exception:
+        # The rest of the record is still worth having.
+        return ""
+
+
 @internal("$sdf_open")
 def _sdf_open(args):
-    supplier = Chem.SDMolSupplier(args.text(0), sanitize=True, removeHs=False)
+    # Read as it stands: hydrogens kept, nothing sanitized.
+    supplier = Chem.SDMolSupplier(args.text(0), sanitize=False, removeHs=False)
     handle = _NEXT_SDF_HANDLE[0]
     _NEXT_SDF_HANDLE[0] += 1
     _SDF_SESSIONS[handle] = iter(supplier)
@@ -1469,13 +1506,16 @@ def _sdf_next(args):
         if molecule is None:
             # A record RDKit cannot read: report it in place of the molecule, so that
             # one bad record does not end the import.
-            return {"title": "This record could not be read.", "molblock": "", "fields": []}
+            return {"title": "This record could not be read.",
+                    "molblock": "", "cxsmiles": "", "fields": []}
 
         title = molecule.GetProp("_Name") if molecule.HasProp("_Name") else ""
         fields = [{"name": name, "value": molecule.GetProp(name)}
                   for name in molecule.GetPropNames()]
+        _as_drawn(molecule)
         return {"title": title,
-                "molblock": Chem.MolToMolBlock(molecule),
+                "molblock": _sdf_mol_block(molecule),
+                "cxsmiles": _sdf_cxsmiles(molecule),
                 "fields": fields}
 
 

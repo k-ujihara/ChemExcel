@@ -21,6 +21,7 @@
 // SOFTWARE.
 
 using ChemExcel.Worker;
+using ChemExcel.ExcelDna;
 using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
@@ -34,13 +35,15 @@ namespace ChemExcel.AddIn
     /// <remarks>
     /// The worker reads the file a record at a time rather than all at once, so a file
     /// of any size can be imported, the progress bar keeps moving, and the import can
-    /// be stopped part way.
+    /// be stopped part way. Text too long for a cell is replaced by a warning, as it is
+    /// in a function's answer.
     /// </remarks>
     public sealed class SdfImporter
     {
         private const int TitleColumn = 1;
         private const int MolBlockColumn = 2;
-        private const int FirstDataColumn = 3;
+        private const int CxSmilesColumn = 3;
+        private const int FirstDataColumn = 4;
 
         private readonly Excel.Application application;
         private readonly WorkerClient worker;
@@ -100,10 +103,12 @@ namespace ChemExcel.AddIn
                     cells = sheet.Cells;
                     cells[1, TitleColumn] = "Title";
                     cells[1, MolBlockColumn] = "MOL Text";
+                    cells[1, CxSmilesColumn] = "CXSMILES";
                 }
 
-                cells[row, TitleColumn] = record.Value<string>("title") ?? "";
-                cells[row, MolBlockColumn] = record.Value<string>("molblock") ?? "";
+                cells[row, TitleColumn] = CellText.Fit(record.Value<string>("title") ?? "");
+                cells[row, MolBlockColumn] = CellText.Fit(record.Value<string>("molblock") ?? "");
+                cells[row, CxSmilesColumn] = CellText.Fit(record.Value<string>("cxsmiles") ?? "");
 
                 foreach (JToken field in record["fields"] ?? new JArray())
                 {
@@ -116,9 +121,9 @@ namespace ChemExcel.AddIn
                     {
                         column = nextColumn++;
                         columnOfField[name] = column;
-                        cells[1, column] = name;
+                        cells[1, column] = CellText.Fit(name);
                     }
-                    cells[row, column] = field.Value<string>("value") ?? "";
+                    cells[row, column] = CellText.Fit(field.Value<string>("value") ?? "");
                 }
 
                 row++;

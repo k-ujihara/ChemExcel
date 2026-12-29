@@ -428,6 +428,16 @@ here.
 ## Reading an SD file
 
 Press **Import SD file** and choose one. It arrives on a new sheet, one row per record,
-with a column for the title, a column for the MOL block, and a column for each data
-field. Records are read one at a time, so a large file can be imported and a long
-import can be stopped part way.
+with a column for the title, a column for the MOL block, a column for the CXSMILES, and a
+column for each data field. Records are read one at a time, so a large file can be
+imported and a long import can be stopped part way.
+
+The CXSMILES is of the structure as the file has it: hydrogens drawn in the file stay in
+it, and nothing is sanitized, so charges, bonds and unusual valences are left
+alone. It can therefore differ from what `RDKit_Smiles` or `CDK_SMILES` gives for the
+same molecule. What plain SMILES cannot say, such as which centres are racemic, follows
+between bars, as in `C[C@H](N)C(=O)O |&1:1|`; the coordinates are left out. The cell is
+empty when no CXSMILES can be written.
+
+A MOL block, a CXSMILES or a data field too long for a cell is replaced by the same `#TOO LONG`
+warning that a function gives. The rest of the record is read as usual.

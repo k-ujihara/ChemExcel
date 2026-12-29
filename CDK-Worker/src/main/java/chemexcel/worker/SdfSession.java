@@ -85,8 +85,8 @@ public final class SdfSession {
     }
 
     /**
-     * The next record as a JSON object of title, MOL block and data fields, or null at
-     * the end of the file. A record CDK cannot read is reported in place of the molecule,
+     * The next record as a JSON object of title, MOL block, CXSMILES and data fields, or null
+     * at the end of the file. A record CDK cannot read is reported in place of the molecule,
      * so that one bad record does not end the import.
      */
     private JsonObject next() {
@@ -111,6 +111,8 @@ public final class SdfSession {
                 return failure(e.getMessage());
             }
 
+            record.addProperty("cxsmiles", cxSmiles(molecule));
+
             JsonArray fields = new JsonArray();
             for (Map.Entry<Object, Object> property : molecule.getProperties().entrySet()) {
                 if (!(property.getKey() instanceof String)) {
@@ -131,10 +133,24 @@ public final class SdfSession {
         return null;
     }
 
+    /**
+     * The CXSMILES of the molecule as the file has it, hydrogens and all, but without its
+     * coordinates: that is what CDK's default flavour writes. Empty when it has none, as
+     * with a query atom: the rest of the record is still worth having.
+     */
+    private static String cxSmiles(IAtomContainer molecule) {
+        try {
+            return Molecules.smilesGenerator().create(molecule);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
     private static JsonObject failure(String message) {
         JsonObject record = new JsonObject();
         record.addProperty("title", message == null ? "This record could not be read." : message);
         record.addProperty("molblock", "");
+        record.addProperty("cxsmiles", "");
         record.add("fields", new JsonArray());
         return record;
     }

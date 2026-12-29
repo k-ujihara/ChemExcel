@@ -127,6 +127,10 @@
     <Compile Include="..\Shared\Worker\*.cs">
       <Link>Shared\Worker\%(Filename)%(Extension)</Link>
     </Compile>
+    <!-- An imported SD file meets the same limit on a cell as a function's answer. -->
+    <Compile Include="..\Shared\ExcelDna\CellText.cs">
+      <Link>Shared\ExcelDna\CellText.cs</Link>
+    </Compile>
     <None Include="app.config" />
     <None Include="$(ManifestKeyFile)" />
   </ItemGroup>
