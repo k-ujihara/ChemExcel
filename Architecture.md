@@ -78,17 +78,17 @@ list turns both on and off together.
 
 **Each half holds its own worker.** Using the ribbon and the worksheet functions
 in one session therefore runs two `java.exe`, not one. That is measured, not
-assumed:
+assumed. These are the workers of CDK-Excel that were running, leaving out any other
+Java on the machine:
 
 ```
-before Excel        java=1          (unrelated, the machine's own)
-Excel open          java=1
-after a formula     java=2          the XLL's worker
-after drawing       java=3          the ribbon's worker
-after Excel quits   java=2          both gone
+Excel open          0
+after a formula     1    the XLL's worker
+after drawing       2    the ribbon's worker as well
+after Excel quits   0    both gone
 ```
 
-That is sixty megabytes or so spent to keep the two halves independent, so that
+That is a hundred megabytes or so spent to keep the two halves independent, so that
 a worker dying under the ribbon does not disturb a column of formulas.
 
 
