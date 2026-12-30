@@ -23,10 +23,11 @@ Web アドインのビルドと公開は別になっています。[RDKit-Web/RE
 | [Chemistry Development Kit](https://cdk.github.io/) | 2.14.1 | 入る |
 | [OPSIN](https://github.com/dan2097/opsin) | 2.10.0 | 入る |
 | Gson | 2.15.0 | 入る |
-| [Python](https://www.python.org/)(embeddable 版) | 3.13.14、amd64 | 入る。以下のパッケージを含めて 153 MB |
+| [Python](https://www.python.org/)(embeddable 版) | 3.13.14、amd64 | 入る。以下のパッケージを含めて 160 MB |
 | [RDKit](https://www.rdkit.org/) | 2026.09.3(`rdkit==2026.9.3` で固定) | 入る |
 | NumPy | 2.5.5 | 入る |
 | Pillow | 13.0.0 | 入る |
+| [openclatura](https://github.com/lamalab-org/openclatura) | 0.4.6 | 入る |
 
 Java 側には、JDK 全体ではなく、CDK と OPSIN が実際に使う 13 個のモジュールだけに `jlink` で絞った実行環境を入れています。約 180 MB が 50 MB になります。jar 自体は Java 17 向けにコンパイルしているので、ビルドに使った JDK より新しい実行環境でも動かせます。
 
@@ -55,9 +56,9 @@ Office のマニフェストには、ビルド時にそのコンピューター�
 
 ```
 CDK-Worker/        Chemistry Development Kit と OPSIN。絞り込んだ Java 21 実行環境で動く
-RDKit-Worker/      RDKit。組み込みの Python 3.13 で動く
+RDKit-Worker/      RDKit と openclatura。組み込みの Python 3.13 で動く
 CDK-Excel/         CDK_ と OPSIN_ のワークシート関数。Excel-DNA アドイン
-RDKit-Excel/       RDKit_ のワークシート関数
+RDKit-Excel/       RDKit_ と Openclatura_ のワークシート関数
 CDK-ExcelAddIn/    CDK-Excel のリボン、描画、SD ファイルの取り込み。Office アドイン
 RDKit-ExcelAddIn/  RDKit-Excel 用の同じもの
 CDK-ExcelTests/    CDK-Excel のテスト。同梱するワーカーに対して実行する

@@ -27,6 +27,7 @@ def group_of(name, description, toolkit):
     n = name.split("_", 1)[1]
     rules = [
         ("Names (OPSIN)", lambda: name.startswith("OPSIN_")),
+        ("Names (openclatura)", lambda: name.startswith("Openclatura_")),
         ("Fragment counts", lambda: n.startswith("fr_")),
         ("Surface-area contributions (VSA)", lambda: "_VSA" in n or n.startswith("VSA_")),
         ("Mass to composition", lambda: n in (
@@ -78,7 +79,7 @@ def group_of(name, description, toolkit):
     return "Everything else"
 
 
-ORDER = ["Reading and writing", "Names (OPSIN)", "Substructures", "Reactions",
+ORDER = ["Reading and writing", "Names (OPSIN)", "Names (openclatura)", "Substructures", "Reactions",
          "Structural alerts", "Scaffolds", "Standardizing",
          "Mass to composition", "Mass and composition",
          "Lipophilicity and solubility", "Counting what is there",

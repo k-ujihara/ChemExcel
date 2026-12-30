@@ -46,7 +46,7 @@ apps** in Windows Settings; the worksheet functions and the toolkit go with it.
 
 ## Getting started
 
-Type a formula beginning with `CDK_`, `OPSIN_` or `RDKit_` into a cell:
+Type a formula beginning with `CDK_`, `OPSIN_`, `RDKit_` or `Openclatura_` into a cell:
 
 | Formula | Output | |
 | ---- | ---- | ---- |
@@ -60,10 +60,15 @@ Type a formula beginning with `CDK_`, `OPSIN_` or `RDKit_` into a cell:
 | `=RDKit_Smiles("c1c(C)cccc1")` | `Cc1ccccc1` | Canonical SMILES of toluene |
 | `=RDKit_Smiles("c1ccccc1", , TRUE)` | `C1=CC=CC=C1` | Kekulé SMILES of benzene |
 | `=RDKit_MolBlock("c1ccccc1C")` | `RDKit … M  END` | MOL block of toluene |
+| `=Openclatura_IUPACName("CC(=O)Nc1ccccc1")` | `N-phenylacetamide` | A structure turned into its IUPAC name |
 
 Wherever a formula takes a molecule it accepts SMILES, InChI, CML or a MOL block, so
 the output of one formula can be the input of another. CDK-Excel and RDKit-Excel read
 each other's output too.
+
+`Openclatura_IUPACName`, in RDKit-Excel, is now and then wrong: check a name before
+relying on it. [RDKit-Functions.md](RDKit-Functions.md#names-openclatura) says how, and
+what it cannot name.
 
 A formula given something that is not a molecule gives `#VALUE!`. One that cannot be
 answered for this molecule — a shape descriptor asked for a structure with no

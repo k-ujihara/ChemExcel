@@ -34,7 +34,7 @@ namespace RDKitExcel
     /// RDKit-Excel: RDKit as worksheet functions.
     /// </summary>
     /// <remarks>
-    /// Every RDKit_ function comes from the worker's manifest, so this class holds only
+    /// Every RDKit_ and Openclatura_ function comes from the worker's manifest, so this class holds only
     /// what Excel itself needs: opening, closing, and the two functions that are about
     /// the add-in rather than about chemistry.
     /// </remarks>
