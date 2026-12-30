@@ -8,6 +8,41 @@ work out logP, fingerprints or an InChIKey, search for substructures, or draw th
 
 ![screenshot](image/Worksheet.png?raw=true)
 
+Install
+-------
+
+There are three add-ins. If you are not sure which one you want, take **RDKit-Excel**.
+
+| You have | Install |
+| ---- | ---- |
+| Excel for Windows, and can install programs as administrator | [RDKit-Excel or CDK-Excel, or both](#rdkit-excel-and-cdk-excel) |
+| Excel for Windows with Microsoft 365, but are not an administrator | [RDKit-Web](#rdkit-web) |
+| Excel on the web | [RDKit-Web](#rdkit-web) |
+
+Excel for Mac is not supported. None of the add-ins needs Java or Python.
+
+### RDKit-Excel and CDK-Excel
+
+1. Open the **[download page](https://github.com/k-ujihara/ChemExcel/releases/latest)**.
+2. Under **Assets**, click the `.msi` file you want:
+   - `RDKit-Excel-….msi` for the functions of RDKit, and names from structures
+   - `CDK-Excel-….msi` for the functions of CDK, and structures from names
+3. Close Excel and double-click the downloaded file. If Windows shows a warning, choose
+   **More info** and then **Run anyway**: the installers are not signed.
+4. Start Excel and type a formula into a cell:
+   - RDKit-Excel: `=RDKit_MolLogP("c1ccccc1C")` gives about 1.995
+   - CDK-Excel: `=CDK_XLogP("c1ccccc1C")` gives 2.459
+
+To **update**, install the new version in the same way. To **remove** one, use **Installed
+apps** in Windows Settings. Windows has to be 64-bit; Excel can be 64-bit or 32-bit. If the
+installer asks for the Visual Studio 2010 Tools for Office Runtime, see
+[the manual](Manual.md#installing).
+
+### RDKit-Web
+
+Open the **[page of RDKit-Web](https://k-ujihara.github.io/ChemExcel/)** and follow the steps for
+Excel for Windows or for Excel on the web. It needs an Internet connection to start.
+
 What it can do
 --------------
 
@@ -28,10 +63,10 @@ Not every add-in does all of these; the table below shows which does what.
 | `=Openclatura_IUPACName("CC(=O)Nc1ccccc1")` | `N-phenylacetamide` |
 | `=RDKIT.STRUCTURE("c1ccccc1C")` | The structure, as a picture in the cell |
 
-Three add-ins
--------------
+The three add-ins compared
+--------------------------
 
-ChemExcel is the name of this repository. What you install is one or more of these:
+ChemExcel is the name of this repository, and these are the add-ins in it:
 
 | | CDK-Excel | RDKit-Excel | [RDKit-Web](RDKit-Web/README.md) |
 | ---- | ---- | ---- | ---- |
@@ -42,8 +77,6 @@ ChemExcel is the name of this repository. What you install is one or more of the
 | **Structures** | Pictures over the cells | Pictures over the cells | The value of the cell itself |
 | **SD file import, 3D, clean-up** | Yes | Yes | No |
 | **Reactions** | Yes | Yes | Yes |
-| **Install** | Download the CDK-Excel installer from the [releases page](https://github.com/k-ujihara/ChemExcel/releases/latest), run as administrator | Download the RDKit-Excel installer from the [releases page](https://github.com/k-ujihara/ChemExcel/releases/latest), run as administrator | [From its site](https://k-ujihara.github.io/ChemExcel/), no administrator |
-| **Needs** | Excel for Windows, 64-bit or 32-bit, on 64-bit Windows | Excel for Windows, 64-bit or 32-bit, on 64-bit Windows | Excel for Windows with Microsoft 365, or Excel on the web |
 
 Which one to choose:
 
@@ -52,9 +85,8 @@ Which one to choose:
 - To try RDKit without installing it: **RDKit-Web**. Its pictures rely on a preview feature of Excel.
 
 CDK-Excel and RDKit-Excel can be installed side by side; the screenshot shows both on one
-sheet. None of the three needs Java or Python installed first, and all of them calculate on
-your own machine. The links in the table download the newest release; earlier ones and what
-changed are on the [releases page](https://github.com/k-ujihara/ChemExcel/releases).
+sheet. All three calculate on your own machine. Earlier versions of these two, and what
+changed, are on the [releases page](https://github.com/k-ujihara/ChemExcel/releases).
 
 Documentation
 -------------
