@@ -22,7 +22,7 @@
 
 ## インストール
 
-`CDK-Excel.msi` か `RDKit-Excel.msi`、または両方を実行して、Excel を起動します。コンピューター全体へのインストールになるので、管理者権限が必要です。2 つのインストーラーはリポジトリをビルドして作ります。できる場所は [Building.ja.md](Building.ja.md) にあります。
+CDK-Excel か RDKit-Excel のインストーラー、または両方を実行して、Excel を起動します。バージョンは `CDK-Excel-1.1.0.msi` のようにファイル名に入っていて、インストーラーのウィンドウのタイトルにも表示されます。コンピューター全体へのインストールになるので、管理者権限が必要です。2 つのインストーラーは[リリースのページ](https://github.com/k-ujihara/ChemExcel/releases/latest)からダウンロードできます。自分でビルドする方法は [Building.ja.md](Building.ja.md) にあります。
 
 必要なのは、64 ビット版の Windows、Excel(64 ビット版または 32 ビット版)、そして [Microsoft Visual Studio 2010 Tools for Office Runtime](https://learn.microsoft.com/en-us/visualstudio/vsto/visual-studio-tools-for-office-runtime-installation-scenarios) です。Windows のビット数と Office Runtime の有無はインストーラーが確認し、足りなければメッセージを出して中止します。Office Runtime は先に Microsoft から入手してインストールし、その後でインストーラーをもう一度実行してください。どちらの Excel でも、使うインストーラーは同じです。
 
@@ -30,7 +30,7 @@
 
 ## はじめに
 
-`CDK_`、`OPSIN_`、`RDKit_` のどれかで始まる数式をセルに入力します。
+`CDK_`、`OPSIN_`、`RDKit_`、`Openclatura_` のどれかで始まる数式をセルに入力します。
 
 | 数式 | 結果 | |
 | ---- | ---- | ---- |
@@ -44,8 +44,11 @@
 | `=RDKit_Smiles("c1c(C)cccc1")` | `Cc1ccccc1` | トルエンの正規化 SMILES |
 | `=RDKit_Smiles("c1ccccc1", , TRUE)` | `C1=CC=CC=C1` | ベンゼンのケクレ形 SMILES |
 | `=RDKit_MolBlock("c1ccccc1C")` | `RDKit … M  END` | トルエンの MOL ブロック |
+| `=Openclatura_IUPACName("CC(=O)Nc1ccccc1")` | `N-phenylacetamide` | 構造から IUPAC 名への変換 |
 
 分子を受け取る数式には、SMILES、InChI、CML、MOL ブロックのどれでも渡せます。そのため、ある数式の結果を別の数式の入力にできます。CDK-Excel と RDKit-Excel は、互いの結果も読めます。
+
+RDKit-Excel の `Openclatura_IUPACName` は、まれに誤った名称を返します。使う前に確かめてください。確かめ方と、名称を付けられない構造は [RDKit-Functions.md](RDKit-Functions.md#names-openclatura)(英語)にあります。
 
 分子ではないものを渡すと `#VALUE!` になります。その分子については答えられない場合、たとえば座標のない構造に形状の記述子を求めた場合は `#N/A` になります。
 
@@ -280,6 +283,26 @@ RDKit は CDK よりはるかに多くの数値を返し、`RDKit_GETAWAY` だ�
 
 - `=RDKit_RunReactionSmiles("[C:1]>>[C:1]C", "Cc1ccccc1")` → `CCc1ccccc1`
 - `=RDKit_RunReactionSmiles("[c:1][Cl:2].[C:3]B>>[c:1][C:3]", "c1ccccc1Cl.BCCCC")` → `CCCCc1ccccc1`
+
+CDK では、分子に SMIRKS を適用できます。一致した箇所をすべて書き換え、1 つの生成物として返します。
+
+- `=CDK_ApplySmirks("BrCCBr", "[Br:1]>>[Cl:1]")` → `ClCCCl`
+- `=CDK_ApplySmirks("Cc1ccccc1", "[C;H3:1]>>[C;H2:1]C")` → `C(C1=CC=CC=C1)C`
+- `=CDK_ApplySmirks("CC", "[Br:1]>>[Cl:1]")` → #N/A
+
+`CDK_SmirksProducts` は、一致した箇所を 1 つずつ書き換え、それぞれの生成物を一覧で返します。一覧は JSON なので、`CDK_Spill` で隣のセルに展開できます。
+
+- `=CDK_SmirksProducts("BrCC(C)Br", "[Br:1]>>[Cl:1]")` → `["ClCC(C)Br","BrCC(C)Cl"]`
+
+対称で等価な箇所も別々に書き換えるので、同じ構造が重複して並ぶことがあります。
+
+水素の数は SMIRKS に書いたとおりになり、自動では調整されません。結合が増減する原子には、変化後の水素の数を書いてください。トルエンに `[C:1]>>[C:1]C` を適用すると、隣接原子が 2 つになった炭素に水素が 3 つ残り、`[CH3](C1=CC=CC=C1)C` のようになります。`[C;H3:1]>>[C;H2:1]C` と書けばエチルベンゼンになります。
+
+省略できる第 3 引数に `"RDKIT"` を指定すると、SMIRKS を RDKit と同じように解釈し、水素の数も計算し直します。どちらの関数でも使えます。
+
+- `=CDK_ApplySmirks("Cc1ccccc1", "[C:1]>>[C:1]C", "RDKIT")` → `C(C1=CC=CC=C1)C`
+
+ほかに `"DAYLIGHT"` も指定できます。CDK のオプション名をカンマ区切りで並べることもでき、たとえば `"RECOMPUTE_HYDROGENS"` なら水素の再計算だけを行います。
 
 ## 構造の描画
 

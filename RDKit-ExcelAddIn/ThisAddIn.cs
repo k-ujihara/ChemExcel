@@ -46,7 +46,7 @@ namespace RDKitExcelAddIn
         /// </summary>
         public const string PicturePrefix = "RDKit-Picture ";
 
-        /// <summary>The Excel-DNA add-in holding the RDKit_ functions.</summary>
+        /// <summary>The Excel-DNA add-in holding the RDKit_ and Openclatura_ functions.</summary>
         /// <remarks>
         /// There is one for each bitness of Excel. This add-in runs inside Excel, so its
         /// own process says which one Excel can load.

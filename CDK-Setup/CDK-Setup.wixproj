@@ -1,7 +1,7 @@
 <Project Sdk="WixToolset.Sdk/5.0.2">
 
   <!--
-    Builds CDK-Excel.msi.
+    Builds CDK-Excel-<version>.msi.
 
     WiX 5, not a later one: WiX 6 and 7 are only licensed to people who pay the Open
     Source Maintenance Fee, and refuse to build without it.
@@ -13,7 +13,8 @@
   <Import Project="..\Shared\Versions.props" />
 
   <PropertyGroup>
-    <OutputName>CDK-Excel</OutputName>
+    <!-- The version is in the name, so that a downloaded file says what it is. -->
+    <OutputName>CDK-Excel-$(ChemExcelVersion)</OutputName>
     <OutputType>Package</OutputType>
     <!-- The package is 64-bit whatever configuration the solution is building: the
          worker is, and it answers a 32-bit Excel as well as a 64-bit one. -->

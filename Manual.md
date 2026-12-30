@@ -26,9 +26,12 @@ listed in [CDK-Functions.md](CDK-Functions.md) and
 
 ## Installing
 
-Run `CDK-Excel.msi` or `RDKit-Excel.msi`, or both, and start Excel. Installing is for
-the whole machine, so it needs an administrator. Building the repository is what
-produces the two installers; [Building.md](Building.md) says where they land.
+Run the installer of CDK-Excel or RDKit-Excel, or both, and start Excel. The version is in
+the name of the file, such as `CDK-Excel-1.1.0.msi`, and in the title of the installer's
+window. Installing is for
+the whole machine, so it needs an administrator. Both installers are on the
+[releases page](https://github.com/k-ujihara/ChemExcel/releases/latest);
+[Building.md](Building.md) says how to build them yourself.
 
 They need 64-bit Windows, Excel in its 64-bit or its 32-bit version, and the
 [Microsoft Visual Studio 2010 Tools for Office Runtime](https://learn.microsoft.com/en-us/visualstudio/vsto/visual-studio-tools-for-office-runtime-installation-scenarios).
@@ -43,7 +46,7 @@ apps** in Windows Settings; the worksheet functions and the toolkit go with it.
 
 ## Getting started
 
-Type a formula beginning with `CDK_`, `OPSIN_` or `RDKit_` into a cell:
+Type a formula beginning with `CDK_`, `OPSIN_`, `RDKit_` or `Openclatura_` into a cell:
 
 | Formula | Output | |
 | ---- | ---- | ---- |
@@ -57,10 +60,15 @@ Type a formula beginning with `CDK_`, `OPSIN_` or `RDKit_` into a cell:
 | `=RDKit_Smiles("c1c(C)cccc1")` | `Cc1ccccc1` | Canonical SMILES of toluene |
 | `=RDKit_Smiles("c1ccccc1", , TRUE)` | `C1=CC=CC=C1` | Kekulé SMILES of benzene |
 | `=RDKit_MolBlock("c1ccccc1C")` | `RDKit … M  END` | MOL block of toluene |
+| `=Openclatura_IUPACName("CC(=O)Nc1ccccc1")` | `N-phenylacetamide` | A structure turned into its IUPAC name |
 
 Wherever a formula takes a molecule it accepts SMILES, InChI, CML or a MOL block, so
 the output of one formula can be the input of another. CDK-Excel and RDKit-Excel read
 each other's output too.
+
+`Openclatura_IUPACName`, in RDKit-Excel, is now and then wrong: check a name before
+relying on it. [RDKit-Functions.md](RDKit-Functions.md#names-openclatura) says how, and
+what it cannot name.
 
 A formula given something that is not a molecule gives `#VALUE!`. One that cannot be
 answered for this molecule — a shape descriptor asked for a structure with no
@@ -411,6 +419,33 @@ value out of the array. The single-valued ones are `RDKit_PMI1` to `RDKit_PMI3`,
 
 - `=RDKit_RunReactionSmiles("[C:1]>>[C:1]C", "Cc1ccccc1")` → `CCc1ccccc1`
 - `=RDKit_RunReactionSmiles("[c:1][Cl:2].[C:3]B>>[c:1][C:3]", "c1ccccc1Cl.BCCCC")` → `CCCCc1ccccc1`
+
+CDK applies a SMIRKS to a molecule. It changes every place that matches, all in one
+product:
+
+- `=CDK_ApplySmirks("BrCCBr", "[Br:1]>>[Cl:1]")` → `ClCCCl`
+- `=CDK_ApplySmirks("Cc1ccccc1", "[C;H3:1]>>[C;H2:1]C")` → `C(C1=CC=CC=C1)C`
+- `=CDK_ApplySmirks("CC", "[Br:1]>>[Cl:1]")` → #N/A
+
+`CDK_SmirksProducts` changes one place at a time instead, and lists a product for each.
+The list is JSON, so `CDK_Spill` spreads it over the cells beside it:
+
+- `=CDK_SmirksProducts("BrCC(C)Br", "[Br:1]>>[Cl:1]")` → `["ClCC(C)Br","BrCC(C)Cl"]`
+
+Places that are equivalent by symmetry each give their own product, so the same
+structure can be listed twice.
+
+Hydrogens stay as the SMIRKS leaves them, so write the new count on an atom that gains
+or loses a bond. `[C:1]>>[C:1]C` on toluene leaves three hydrogens on a carbon that now
+has two neighbours, `[CH3](C1=CC=CC=C1)C`; `[C;H3:1]>>[C;H2:1]C` gives ethylbenzene.
+
+Or have the SMIRKS read the way RDKit does, which works the hydrogens out again. Both
+functions take that as an optional third argument:
+
+- `=CDK_ApplySmirks("Cc1ccccc1", "[C:1]>>[C:1]C", "RDKIT")` → `C(C1=CC=CC=C1)C`
+
+`"DAYLIGHT"` is the other preset. CDK's own option names work too, separated by commas,
+such as `"RECOMPUTE_HYDROGENS"` to change only the hydrogens.
 
 ## Drawing structures
 

@@ -10,7 +10,12 @@
     the two can be installed at the same time and removed one at a time.
   -->
 
-  <Package Name="CDK-Excel"
+  <!--
+    The version is part of the name because the name is what Windows Installer shows: in
+    the title of every page of the wizard, while it installs, and in the list of
+    installed apps. An upgrade is recognized by the upgrade code, not by the name.
+  -->
+  <Package Name="CDK-Excel $(ChemExcelVersion)"
            Manufacturer="Kazuya Ujihara"
            Version="$(ChemExcelVersion)"
            UpgradeCode="7C4E1E6A-3B9D-4F2A-9D51-5E8C4A1B0C01"

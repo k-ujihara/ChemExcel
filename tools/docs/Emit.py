@@ -68,6 +68,18 @@ real answers are hundreds of characters.""",
 aspirin, both as `CDK_ECFP4`.""",
  ("CDK", "Substructures"): u"""The pattern is SMARTS, read by CDK, which differs from RDKit's reading in
 places. Symmetry is counted once unless the third argument says otherwise.""",
+ ("CDK", "Reactions"): u"""A SMIRKS says what to look for and what to turn it into. `CDK_ApplySmirks`
+changes every place it matches, all in one product; `CDK_SmirksProducts` changes one
+place at a time and lists a product for each, which CDK_Spill spreads over the cells
+beside it. Places that are equivalent by symmetry each give their own product, so the
+same structure can be listed twice. Both answer #N/A where the SMIRKS matches nowhere.
+Several reactants go in one cell, joined by a full stop.
+
+Hydrogens are not adjusted to fit unless asked: write the new count on an atom that
+gains or loses a bond, as the example does on the oxygen, or pass `"RDKIT"` as
+`options` to have the SMIRKS read the way RDKit does, which works the hydrogens out
+again. `"DAYLIGHT"` is the other preset, and CDK's own option names, such as
+`"RECOMPUTE_HYDROGENS"`, can be given separated by commas.""",
  ("CDK", "Names (OPSIN)"): u"""These take an IUPAC name, not a structure. OPSIN is a separate library that the
 CDK worker carries, which is why the names start differently. The example is
 `"2-[4-(2-methylpropyl)phenyl]propanoic acid"`, which is ibuprofen written out.""",
@@ -135,6 +147,23 @@ functional group, which is why there is no `CDK_Normalize` and no `CDK_Cleanup`.
 CDK's tautomer generator also goes through InChI, which refuses a mixture and
 quietly wrecks a charged molecule, so `CDK_CanonicalTautomer` turns both away
 rather than answer, and says which function to use instead.""",
+ ("RDKit", "Names (openclatura)"): u"""openclatura is a separate library that the RDKit worker carries, which is why the
+name starts differently. It builds a name from the structure by the IUPAC
+recommendations of 2013 rather than looking one up, so a drug gets its systematic name
+and not the one it is sold under. A `style` of `"TRADITIONAL"` writes 2-butene for
+but-2-ene and mercapto for sulfanyl.
+
+It answers `#VALUE!` for what it cannot name, which includes most metals, radicals and
+isotope labels, and `RDKit_Diagnostics` then says why.
+
+**Check a name before relying on it.** openclatura is in beta, and a wrong name looks
+like any other. Of about 4,100 structures from PubChem, ZINC22 and QM9, five got the name
+of another structure when OPSIN read it back: three had lost part of their
+stereochemistry, and two, both with double bonds between nitrogens, had other bonds. OPSIN could
+not read 25 more. With CDK-Excel installed,
+`=CDK_InChIKey(OPSIN_ParseToSmiles(Openclatura_IUPACName(A1)))=CDK_InChIKey(A1)` makes
+the same check.""",
+
  ("RDKit", "Scaffolds"): u"""The core a series is built on, with everything hanging off the outside taken
 away. A column of these groups a set of compounds. The generic form goes one step
 coarser: every atom a carbon, every bond single, so only the shape is left. A
@@ -169,6 +198,8 @@ truncated.""",
 EXTRA_SHOWN = {
  "CDK_HasSubstructMatch": u'`"c1ccccc1"`',
  "CDK_CountSubstructMatches": u'`"[CH3]"`',
+ "CDK_ApplySmirks": u'`"[C:1](=[O:2])[O;H1:3]>>[C:1](=[O:2])[O;H0:3]C"`',
+ "CDK_SmirksProducts": u'`"[c;H1:1]>>[c;H0:1]F"`',
  "CDK_BCUTWithIndex": u'`1`',
  "RDKit_HasSubstructMatch": u'`"c1ccccc1"`',
  "RDKit_CountSubstructMatches": u'`"[CH3]"`',

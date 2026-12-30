@@ -341,9 +341,9 @@ flowchart LR
         c["cdk-worker.jar"]
         d["functions.json"]
     end
-    subgraph rdkw["RDKit-Worker/dist - 153 MB"]
+    subgraph rdkw["RDKit-Worker/dist - 160 MB"]
         direction TB
-        e["python/ - 153 MB<br/><i>embeddable Python,<br/>RDKit, NumPy, Pillow</i>"]
+        e["python/ - 160 MB<br/><i>embeddable Python,<br/>RDKit, openclatura,<br/>NumPy, Pillow</i>"]
         f["rdkit_worker.py"]
         g["functions.json"]
     end

@@ -1,0 +1,91 @@
+# Tests the web add-in, and publishes it to GitHub Pages from master.
+#
+# A version is published once, when Shared/Versions.props is raised, and never changes after
+# that. The gh-pages branch keeps the files of all versions. Do not delete it: installed
+# add-ins load their files from there.
+# Settings > Pages > Source must be "GitHub Actions", and the github-pages environment must
+# allow master to deploy.
+name: Web add-in
+
+on:
+  push:
+    branches: [master]
+    paths: &paths
+      - RDKit-Web/**
+      - Shared/Versions.props
+      - tools/Download.ps1
+      - .github/workflows/web-addin.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./RDKit-Web/setup.ps1
+      - run: ./RDKit-Web/checks/run.ps1 -Python python
+      - name: Test what would be published, without publishing it
+        run: ./RDKit-Web/checks/run.ps1 -Published -Python python
+
+  publish:
+    if: github.ref == 'refs/heads/master'
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+      - name: Get the published versions
+        # The files of these must stay as they are, line ends included.
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          git config core.autocrlf false
+          git fetch --depth=1 origin gh-pages
+          git worktree add --detach "$env:RUNNER_TEMP/site" FETCH_HEAD
+      - run: ./RDKit-Web/publish.ps1 -Site "$env:RUNNER_TEMP/site"
+      - name: Keep the published versions
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          Set-Location "$env:RUNNER_TEMP/site"
+          git add -A
+          if (git status --porcelain) {
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -q -m "Publish from $env:GITHUB_SHA"
+            git push origin HEAD:refs/heads/gh-pages
+          }
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - uses: actions/deploy-pages@v5
+        id: deployment

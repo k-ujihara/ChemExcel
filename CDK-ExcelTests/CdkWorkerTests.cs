@@ -519,6 +519,92 @@ namespace CDKExcel.Tests
         }
 
         [TestMethod]
+        public void ASmirksChangesEveryPlaceItMatches()
+        {
+            Assert.AreEqual(worker.Call("CDK_SMILES", "ClCCCl"),
+                worker.Call("CDK_ApplySmirks", "BrCCBr", "[Br:1]>>[Cl:1]"));
+            Assert.AreEqual(worker.Call("CDK_SMILES", "CC(=O)OC"),
+                worker.Call("CDK_ApplySmirks", "CC(=O)O",
+                    "[C:1](=[O:2])[O;H1:3]>>[C:1](=[O:2])[O;H0:3]C"));
+        }
+
+        [TestMethod]
+        public void ASmirksCanBeAppliedOnePlaceAtATime()
+        {
+            // Two different bromines, so two products, each with the other one kept.
+            var products = worker.Call(
+                "CDK_SmirksProducts", "BrCC(C)Br", "[Br:1]>>[Cl:1]") as JArray;
+            Assert.IsNotNull(products, "The products did not come back as a list.");
+            CollectionAssert.AreEquivalent(
+                new[] { worker.Call("CDK_InChIKey", "ClCC(C)Br"), worker.Call("CDK_InChIKey", "BrCC(C)Cl") },
+                products.Select(p => worker.Call("CDK_InChIKey", (string)p)).ToArray());
+        }
+
+        [TestMethod]
+        public void ASmirksThatMatchesNothingHasNoAnswer()
+        {
+            Assert.IsNull(worker.Call("CDK_ApplySmirks", "CC", "[Br:1]>>[Cl:1]"));
+            Assert.IsNull(worker.Call("CDK_SmirksProducts", "CC", "[Br:1]>>[Cl:1]"));
+        }
+
+        [TestMethod]
+        public void ApplyingASmirksLeavesTheMoleculeItWasGivenAlone()
+        {
+            // The worker keeps the molecules it has read, and a transform works in place.
+            var before = worker.Call("CDK_SMILES", "BrCCCBr");
+            var once = worker.Call("CDK_ApplySmirks", "BrCCCBr", "[Br:1]>>[Cl:1]");
+            Assert.AreEqual(before, worker.Call("CDK_SMILES", "BrCCCBr"));
+            Assert.AreEqual(once, worker.Call("CDK_ApplySmirks", "BrCCCBr", "[Br:1]>>[Cl:1]"));
+        }
+
+        [TestMethod]
+        public void ASmirksCanBeReadTheWayRDKitDoes()
+        {
+            const string toluene = "Cc1ccccc1", smirks = "[C:1]>>[C:1]C";
+            var ethylbenzene = worker.Call("CDK_InChIKey", "CCc1ccccc1");
+
+            // Asked both ways round, so an answer kept for one cannot pass for the other.
+            StringAssert.Contains(worker.Call("CDK_ApplySmirks", toluene, smirks) as string, "[CH3]");
+            foreach (var options in new[] { "RDKIT", "rdkit", "RECOMPUTE_HYDROGENS", "DIFF_PART, RECOMPUTE_HYDROGENS" })
+            {
+                Assert.AreEqual(ethylbenzene, worker.Call("CDK_InChIKey",
+                    worker.Call("CDK_ApplySmirks", toluene, smirks, options)), options);
+            }
+            StringAssert.Contains(worker.Call("CDK_ApplySmirks", toluene, smirks, "") as string, "[CH3]");
+
+            var products = worker.Call("CDK_SmirksProducts", toluene, smirks, "RDKIT") as JArray;
+            Assert.IsNotNull(products);
+            Assert.AreEqual(ethylbenzene, worker.Call("CDK_InChIKey", (string)products.Single()));
+        }
+
+        [TestMethod]
+        public void AnUnknownSmirksOptionIsRefused()
+        {
+            var refusal = Assert.Throws<WorkerException>(
+                () => worker.Call("CDK_ApplySmirks", "CC", "[C:1]>>[C:1]C", "RDKTI"));
+            StringAssert.Contains(refusal.Message, "RDKTI");
+            StringAssert.Contains(refusal.Message, "RECOMPUTE_HYDROGENS");
+        }
+
+        [TestMethod]
+        public void AKekuleRingIsStillAromaticToASmirks()
+        {
+            Assert.AreEqual(worker.Call("CDK_InChIKey", "Fc1ccccc1"), worker.Call("CDK_InChIKey",
+                worker.Call("CDK_ApplySmirks", "ClC1=CC=CC=C1", "[c:1]Cl>>[c:1]F")));
+        }
+
+        [TestMethod]
+        public void SomethingThatIsNotSmirksIsRefused()
+        {
+            foreach (var text in new[] { "not a smirks (((", "[C:1]" })
+            {
+                var refusal = Assert.Throws<WorkerException>(
+                    () => worker.Call("CDK_ApplySmirks", "CC", text));
+                StringAssert.Contains(refusal.Message, "SMIRKS");
+            }
+        }
+
+        [TestMethod]
         public void TheDescriptorsThatNeedCoordinatesAnswerOnceThereAreSome()
         {
             // Without this the five of them could never answer at all: a SMILES has

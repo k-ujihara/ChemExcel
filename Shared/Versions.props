@@ -6,7 +6,7 @@
   -->
 
   <PropertyGroup>
-    <ChemExcelVersion>1.0.0</ChemExcelVersion>
+    <ChemExcelVersion>1.1.0</ChemExcelVersion>
     <Version>$(ChemExcelVersion)</Version>
     <AssemblyVersion>$(ChemExcelVersion).0</AssemblyVersion>
     <FileVersion>$(ChemExcelVersion).0</FileVersion>
@@ -19,5 +19,26 @@
   <PropertyGroup>
     <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=ChemExcel</PathMap>
   </PropertyGroup>
+
+  <!--
+    Writes the version into the assemblies. The projects keep their other attributes in
+    files of their own and do not have them generated, so the version has to be added.
+  -->
+  <Target Name="WriteAssemblyVersion" BeforeTargets="BeforeCompile;CoreCompile"
+          Condition="'$(MSBuildProjectExtension)' == '.csproj'">
+    <PropertyGroup>
+      <AssemblyVersionFile>$(IntermediateOutputPath)AssemblyVersion.g.cs</AssemblyVersionFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <AssemblyVersionLine Include="[assembly: System.Reflection.AssemblyVersion(&quot;$(AssemblyVersion)&quot;)]" />
+      <AssemblyVersionLine Include="[assembly: System.Reflection.AssemblyFileVersion(&quot;$(FileVersion)&quot;)]" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(AssemblyVersionFile)" Lines="@(AssemblyVersionLine)"
+                      Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(AssemblyVersionFile)" />
+      <FileWrites Include="$(AssemblyVersionFile)" />
+    </ItemGroup>
+  </Target>
 
 </Project>

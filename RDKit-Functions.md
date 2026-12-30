@@ -19,12 +19,13 @@ the molecule as SMILES, InChI or a MOL block, and works out which it was given.
 What is not implemented yet is in [TODO.md](TODO.md). The CDK add-in's functions
 are in [CDK-Functions.md](CDK-Functions.md).
 
-There are **307** of them.
+There are **308** of them.
 
 Contents
 --------
 
 - [Reading and writing](#reading-and-writing) — 11
+- [Names (openclatura)](#names-openclatura) — 1
 - [Substructures](#substructures) — 3
 - [Structural alerts](#structural-alerts) — 3
 - [Scaffolds](#scaffolds) — 2
@@ -59,6 +60,30 @@ Reading and writing
 | `RDKit_Smiles` | isomericSmiles, kekuleSmiles, rootedAtAtom, canonical, allBondsExplicit, allHsExplicit | Returns the SMILES. | `CC(C)Cc1ccc(C(C)C(=O)O)cc1` |
 | `RDKit_TPLBlock` | — | Returns the TPL block. | `` |
 | `RDKit_XYZBlock` | — | Returns the XYZ block. | `` |
+
+Names (openclatura)
+-------------------
+
+openclatura is a separate library that the RDKit worker carries, which is why the
+name starts differently. It builds a name from the structure by the IUPAC
+recommendations of 2013 rather than looking one up, so a drug gets its systematic name
+and not the one it is sold under. A `style` of `"TRADITIONAL"` writes 2-butene for
+but-2-ene and mercapto for sulfanyl.
+
+It answers `#VALUE!` for what it cannot name, which includes most metals, radicals and
+isotope labels, and `RDKit_Diagnostics` then says why.
+
+**Check a name before relying on it.** openclatura is in beta, and a wrong name looks
+like any other. Of about 4,100 structures from PubChem, ZINC22 and QM9, five got the name
+of another structure when OPSIN read it back: three had lost part of their
+stereochemistry, and two, both with double bonds between nitrogens, had other bonds. OPSIN could
+not read 25 more. With CDK-Excel installed,
+`=CDK_InChIKey(OPSIN_ParseToSmiles(Openclatura_IUPACName(A1)))=CDK_InChIKey(A1)` makes
+the same check.
+
+| Function | Other arguments | What it answers | Example answer |
+|---|---|---|---|
+| `Openclatura_IUPACName` | style | Returns the IUPAC name. | `2-[4-(2-methylpropyl)phenyl]propanoic acid` |
 
 Substructures
 -------------

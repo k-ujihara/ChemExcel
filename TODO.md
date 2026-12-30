@@ -10,8 +10,8 @@ documentation: where a line says something works, it was run. Nothing here is
 promised, and the order inside each section is roughly the order worth doing them
 in.
 
-As it stands: **CDK-Excel offers 84 functions** plus four from OPSIN, and
-**RDKit-Excel offers 280**.
+As it stands: **CDK-Excel offers 104 functions** plus four from OPSIN, and
+**RDKit-Excel offers 307** plus one from openclatura.
 
 
 Where the two add-ins differ
@@ -26,7 +26,7 @@ over them. The rest of this file is about each toolkit on its own.
 | 3D coordinates | `CDK_Generate3D` | `RDKit_EmbedMolecule` |
 | Standardizing | 8 functions | 14 functions |
 | Scaffolds | Murcko, generic | Murcko, generic |
-| Reactions | **none** | `RDKit_RunReactionSmiles` |
+| Reactions | `CDK_ApplySmirks`, `CDK_SmirksProducts` | `RDKit_RunReactionSmiles` |
 | Similarity measures | Tanimoto only | 12 measures |
 | Mass → formula | 3 functions | 3 functions |
 | Partial charges | 4 functions | 4 functions |
@@ -40,8 +40,9 @@ will not get one: nothing in CDK rewrites an unusually drawn functional group, s
 works through InChI, which refuses a mixture and wrecks a charged molecule, so
 `CDK_CanonicalTautomer` turns both away rather than answer.
 
-**Reactions with CDK** would mirror `RDKit_RunReactionSmiles`. CDK reads reaction
-SMARTS and has the machinery; nothing has been written against it here.
+**Reactions** are not the same question in the two. `CDK_ApplySmirks` applies a SMIRKS
+to one molecule, everywhere it matches, and `CDK_SmirksProducts` one place at a time;
+`RDKit_RunReactionSmiles` hands reactants to a reaction's templates in order. Neither is meant to answer as the other does.
 
 
 CDK

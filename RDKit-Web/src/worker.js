@@ -7,9 +7,39 @@
 // A function is named after the RDKit_ function of RDKit-Excel it agrees with. Arguments
 // arrive checked and with their defaults filled in: functions.js does that.
 
-importScripts("../lib/RDKit_minimal.js", "similarity.js");
+importScripts("similarity.js");
 
-const loading = initRDKitModule({ locateFile: file => "../lib/" + file });
+// Where RDKit.js comes from: here, the folder setup.ps1 puts it in. publish.ps1 writes the
+// address of the official package instead, and the hashes its files have to have.
+const source = { address: "../lib/", integrity: {} };
+
+// The browser refuses a file that does not have the hash.
+async function load(file, type) {
+  const url = new URL(source.address + file, self.location.href);
+  let response;
+  try {
+    response = await fetch(url, { integrity: source.integrity[file] ?? "" });
+  } catch {
+    throw new Error(`${file} could not be loaded from ${url.host}, or is not the file it should be.`);
+  }
+  if (!response.ok) throw new Error(`${file} could not be loaded from ${url.host}: ${response.status}`);
+  return URL.createObjectURL(new Blob([await response.arrayBuffer()], { type }));
+}
+
+const loading = (async () => {
+  const [script, wasm] = await Promise.all([
+    load("RDKit_minimal.js", "text/javascript"),
+    load("RDKit_minimal.wasm", "application/wasm"),
+  ]);
+  importScripts(script);
+  const module = await initRDKitModule({ locateFile: () => wasm });
+  URL.revokeObjectURL(script);
+  URL.revokeObjectURL(wasm);
+  return module;
+})();
+// Without RDKit.js this worker is of no use. Breaking it makes the next call start another,
+// which tries again.
+loading.catch(failure => setTimeout(() => { throw failure; }));
 let rdkit;
 
 // What RDKit.js calls a descriptor, by what the worksheet calls it.

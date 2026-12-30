@@ -283,3 +283,6 @@ __pycache__/
 RDKit-Web/.tools/
 RDKit-Web/lib/
 RDKit-Web/.dev/
+
+# Debugging settings, which name the Excel of the machine they were made on
+launchSettings.json
