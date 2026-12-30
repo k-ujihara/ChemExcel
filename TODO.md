@@ -11,7 +11,7 @@ promised, and the order inside each section is roughly the order worth doing the
 in.
 
 As it stands: **CDK-Excel offers 104 functions** plus four from OPSIN, and
-**RDKit-Excel offers 280**.
+**RDKit-Excel offers 307** plus one from openclatura.
 
 
 Where the two add-ins differ

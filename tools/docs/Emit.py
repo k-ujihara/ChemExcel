@@ -147,6 +147,23 @@ functional group, which is why there is no `CDK_Normalize` and no `CDK_Cleanup`.
 CDK's tautomer generator also goes through InChI, which refuses a mixture and
 quietly wrecks a charged molecule, so `CDK_CanonicalTautomer` turns both away
 rather than answer, and says which function to use instead.""",
+ ("RDKit", "Names (openclatura)"): u"""openclatura is a separate library that the RDKit worker carries, which is why the
+name starts differently. It builds a name from the structure by the IUPAC
+recommendations of 2013 rather than looking one up, so a drug gets its systematic name
+and not the one it is sold under. A `style` of `"TRADITIONAL"` writes 2-butene for
+but-2-ene and mercapto for sulfanyl.
+
+It answers `#VALUE!` for what it cannot name, which includes most metals, radicals and
+isotope labels, and `RDKit_Diagnostics` then says why.
+
+**Check a name before relying on it.** openclatura is in beta, and a wrong name looks
+like any other. Of about 4,100 structures from PubChem, ZINC22 and QM9, five got the name
+of another structure when OPSIN read it back: three had lost part of their
+stereochemistry, and two, both with double bonds between nitrogens, had other bonds. OPSIN could
+not read 25 more. With CDK-Excel installed,
+`=CDK_InChIKey(OPSIN_ParseToSmiles(Openclatura_IUPACName(A1)))=CDK_InChIKey(A1)` makes
+the same check.""",
+
  ("RDKit", "Scaffolds"): u"""The core a series is built on, with everything hanging off the outside taken
 away. A column of these groups a set of compounds. The generic form goes one step
 coarser: every atom a carbon, every bond single, so only the shape is left. A

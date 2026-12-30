@@ -38,10 +38,11 @@ not name; for the Python side nothing does.
 | [Chemistry Development Kit](https://cdk.github.io/) | 2.14.1 | Yes |
 | [OPSIN](https://github.com/dan2097/opsin) | 2.10.0 | Yes |
 | Gson | 2.15.0 | Yes |
-| [Python](https://www.python.org/), the embeddable build | 3.13.14, amd64 | Yes, 153 MB with the packages below |
+| [Python](https://www.python.org/), the embeddable build | 3.13.14, amd64 | Yes, 160 MB with the packages below |
 | [RDKit](https://www.rdkit.org/) | 2026.09.3, pinned as `rdkit==2026.9.3` | Yes |
 | NumPy | 2.5.5 | Yes |
 | Pillow | 13.0.0 | Yes |
+| [openclatura](https://github.com/lamalab-org/openclatura) | 0.4.6 | Yes |
 
 The Java side ships a runtime trimmed with `jlink` to the thirteen modules CDK and
 OPSIN actually use, rather than the whole JDK, which is the difference between 50 MB
@@ -71,6 +72,10 @@ Building needs:
 
 - Visual Studio 2026, with the **Office/SharePoint development** workload
   (the add-ins are VSTO projects) and .NET Framework 4.8 targeting.
+- The [HeatWave](https://docs.firegiant.com/wix/tutorial/sprint1/install-heatwave/)
+  extension for Visual Studio (the Community Edition is free). Without it, Visual Studio
+  cannot open the installer projects, `CDK-Setup` and `RDKit-Setup`. Leave them on WiX 5
+  if an upgrade is offered: later versions need a paid license.
 - PowerShell, which is used to fetch the runtimes. Every download is checked against a
   recorded hash.
 
@@ -84,9 +89,9 @@ How it is put together
 
 ```
 CDK-Worker/        The Chemistry Development Kit and OPSIN, on a trimmed Java 21 runtime
-RDKit-Worker/      RDKit, on an embedded Python 3.13
+RDKit-Worker/      RDKit and openclatura, on an embedded Python 3.13
 CDK-Excel/         The CDK_ and OPSIN_ worksheet functions, as an Excel-DNA add-in
-RDKit-Excel/       The RDKit_ worksheet functions
+RDKit-Excel/       The RDKit_ and Openclatura_ worksheet functions
 CDK-ExcelAddIn/    CDK-Excel's ribbon, drawing and SD file import, as an Office add-in
 RDKit-ExcelAddIn/  The same for RDKit-Excel
 CDK-ExcelTests/    Tests for CDK-Excel, run against the worker it ships with

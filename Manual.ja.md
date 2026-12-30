@@ -22,7 +22,7 @@
 
 ## インストール
 
-CDK-Excel か RDKit-Excel のインストーラー、または両方を実行して、Excel を起動します。バージョンは `CDK-Excel-1.0.1.msi` のようにファイル名に入っていて、インストーラーのウィンドウのタイトルにも表示されます。コンピューター全体へのインストールになるので、管理者権限が必要です。2 つのインストーラーは[リリースのページ](https://github.com/k-ujihara/ChemExcel/releases/latest)からダウンロードできます。自分でビルドする方法は [Building.ja.md](Building.ja.md) にあります。
+CDK-Excel か RDKit-Excel のインストーラー、または両方を実行して、Excel を起動します。バージョンは `CDK-Excel-1.1.0.msi` のようにファイル名に入っていて、インストーラーのウィンドウのタイトルにも表示されます。コンピューター全体へのインストールになるので、管理者権限が必要です。2 つのインストーラーは[リリースのページ](https://github.com/k-ujihara/ChemExcel/releases/latest)からダウンロードできます。自分でビルドする方法は [Building.ja.md](Building.ja.md) にあります。
 
 必要なのは、64 ビット版の Windows、Excel(64 ビット版または 32 ビット版)、そして [Microsoft Visual Studio 2010 Tools for Office Runtime](https://learn.microsoft.com/en-us/visualstudio/vsto/visual-studio-tools-for-office-runtime-installation-scenarios) です。Windows のビット数と Office Runtime の有無はインストーラーが確認し、足りなければメッセージを出して中止します。Office Runtime は先に Microsoft から入手してインストールし、その後でインストーラーをもう一度実行してください。どちらの Excel でも、使うインストーラーは同じです。
 
@@ -30,7 +30,7 @@ CDK-Excel か RDKit-Excel のインストーラー、または両方を実行し
 
 ## はじめに
 
-`CDK_`、`OPSIN_`、`RDKit_` のどれかで始まる数式をセルに入力します。
+`CDK_`、`OPSIN_`、`RDKit_`、`Openclatura_` のどれかで始まる数式をセルに入力します。
 
 | 数式 | 結果 | |
 | ---- | ---- | ---- |
@@ -44,8 +44,11 @@ CDK-Excel か RDKit-Excel のインストーラー、または両方を実行し
 | `=RDKit_Smiles("c1c(C)cccc1")` | `Cc1ccccc1` | トルエンの正規化 SMILES |
 | `=RDKit_Smiles("c1ccccc1", , TRUE)` | `C1=CC=CC=C1` | ベンゼンのケクレ形 SMILES |
 | `=RDKit_MolBlock("c1ccccc1C")` | `RDKit … M  END` | トルエンの MOL ブロック |
+| `=Openclatura_IUPACName("CC(=O)Nc1ccccc1")` | `N-phenylacetamide` | 構造から IUPAC 名への変換 |
 
 分子を受け取る数式には、SMILES、InChI、CML、MOL ブロックのどれでも渡せます。そのため、ある数式の結果を別の数式の入力にできます。CDK-Excel と RDKit-Excel は、互いの結果も読めます。
+
+RDKit-Excel の `Openclatura_IUPACName` は、まれに誤った名称を返します。使う前に確かめてください。確かめ方と、名称を付けられない構造は [RDKit-Functions.md](RDKit-Functions.md#names-openclatura)(英語)にあります。
 
 分子ではないものを渡すと `#VALUE!` になります。その分子については答えられない場合、たとえば座標のない構造に形状の記述子を求めた場合は `#N/A` になります。
 

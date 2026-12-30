@@ -635,6 +635,47 @@ namespace RDKitExcel.Tests
         }
 
         [TestMethod]
+        [DataRow("CC(C)Cc1ccc(cc1)C(C)C(=O)O", "2-[4-(2-methylpropyl)phenyl]propanoic acid")]
+        [DataRow("C[C@H](N)C(=O)O", "(2S)-2-aminopropanoic acid")]
+        [DataRow("C/C=C/C", "(2E)-but-2-ene")]
+        [DataRow("[Na+].CC(=O)[O-]", "sodium acetate")]
+        [DataRow("InChI=1S/C2H6O/c1-2-3/h3H,2H2,1H3", "ethanol")]
+        public void AStructureIsTurnedIntoItsName(string molecule, string name)
+        {
+            Assert.AreEqual(name, worker.Call("Openclatura_IUPACName", molecule));
+        }
+
+        [TestMethod]
+        public void ANameIsTheSameWithItsHydrogensDrawn()
+        {
+            var drawn = worker.Call("RDKit_EmbedMolecule", "CC(=O)Nc1ccccc1") as string;
+            Assert.AreEqual("N-phenylacetamide", worker.Call("Openclatura_IUPACName", drawn));
+        }
+
+        [TestMethod]
+        public void ANameCanBeSpelledTheTraditionalWay()
+        {
+            Assert.AreEqual("4-sulfanylbut-2-en-1-ol", worker.Call("Openclatura_IUPACName", "SCC=CCO"));
+            Assert.AreEqual("4-mercapto-2-buten-1-ol",
+                worker.Call("Openclatura_IUPACName", "SCC=CCO", "Traditional"));
+
+            var refusal = Assert.Throws<WorkerException>(
+                () => worker.Call("Openclatura_IUPACName", "SCC=CCO", "CAS"));
+            StringAssert.Contains(refusal.Message, "TRADITIONAL");
+        }
+
+        [TestMethod]
+        [DataRow("[2H]C([2H])([2H])O", "isotope")]
+        [DataRow("[CH3]", "radical")]
+        [DataRow("[Fe+2].c1cc[cH-]c1.c1cc[cH-]c1", "cannot be named")]
+        public void AStructureWhoseNameWouldBeWrongIsRefused(string molecule, string reason)
+        {
+            var refusal = Assert.Throws<WorkerException>(
+                () => worker.Call("Openclatura_IUPACName", molecule));
+            StringAssert.Contains(refusal.Message, reason);
+        }
+
+        [TestMethod]
         public void EveryFunctionTheManifestPromisesIsNamedForTheToolkit()
         {
             WorkerManifest manifest = WorkerManifest.Read(
@@ -644,7 +685,8 @@ namespace RDKitExcel.Tests
             Assert.AreEqual("RDKit", manifest.Toolkit);
             Assert.IsTrue(manifest.Functions.Count > 50,
                 $"Only {manifest.Functions.Count} functions were offered.");
-            Assert.IsTrue(manifest.Functions.All(f => f.Name.StartsWith("RDKit_")),
+            Assert.IsTrue(manifest.Functions.All(
+                f => f.Name.StartsWith("RDKit_") || f.Name.StartsWith("Openclatura_")),
                 "A function is offered to the worksheet under an unexpected name.");
         }
     }

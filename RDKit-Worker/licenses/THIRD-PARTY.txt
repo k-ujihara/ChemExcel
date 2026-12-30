@@ -91,6 +91,14 @@ Its licences, and those of the libraries inside it, are in
 python\Lib\site-packages\pillow-13.0.0.dist-info\licenses.
 
 ================================================================================
+openclatura 0.4.6
+https://github.com/lamalab-org/openclatura
+================================================================================
+
+Its licence, the MIT licence, is in
+python\Lib\site-packages\openclatura-0.4.6.dist-info\licenses.
+
+================================================================================
 InChI
 https://github.com/IUPAC-InChI/InChI
 ================================================================================

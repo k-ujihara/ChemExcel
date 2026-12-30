@@ -774,6 +774,40 @@ def _inchi(args):
     return Chem.MolToInchi(parse_required(args.text(0)), options=args.text(1, ""))
 
 
+#: The ways a name may be spelled, by openclatura's own names for them.
+_NAME_STYLES = ("iupac2013", "traditional")
+
+
+@worksheet("Openclatura_IUPACName", "Returns the IUPAC name.",
+           MOLECULE(),
+           _parameter("style", "How to spell it: IUPAC2013 (the default) or TRADITIONAL, "
+                               "which writes 2-butene for but-2-ene and mercapto for "
+                               "sulfanyl.", True))
+def _iupac_name(args):
+    style = args.text(1, _NAME_STYLES[0]).strip().lower()
+    if style not in _NAME_STYLES:
+        raise WorkerError("'%s' is not a style of name. Use IUPAC2013 or TRADITIONAL."
+                          % args.text(1))
+    molecule = parse_required(args.text(0))
+
+    # openclatura leaves these out of the name without a word, and the name would then
+    # be that of another compound.
+    for atom in molecule.GetAtoms():
+        if atom.GetIsotope():
+            raise WorkerError("The name would leave out the isotope labels. "
+                              "RDKit_IsotopeParent removes them.")
+        if atom.GetNumRadicalElectrons():
+            raise WorkerError("A radical cannot be named.")
+
+    # Loaded by the first name asked for: a sheet without one need not wait for it.
+    import openclatura
+
+    result = openclatura.name_mol(molecule, style=style)
+    if result.error:
+        raise WorkerError("This molecule cannot be named. %s" % result.error)
+    return result.name or None
+
+
 @worksheet("RDKit_AddHs", "Adds explicit hydrogens.", MOLECULE())
 def _add_hs(args):
     molecule = parse_required(args.text(0))
