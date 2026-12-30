@@ -71,6 +71,10 @@ Building needs:
 
 - Visual Studio 2026, with the **Office/SharePoint development** workload
   (the add-ins are VSTO projects) and .NET Framework 4.8 targeting.
+- The [HeatWave](https://docs.firegiant.com/wix/tutorial/sprint1/install-heatwave/)
+  extension for Visual Studio (the Community Edition is free). Without it, Visual Studio
+  cannot open the installer projects, `CDK-Setup` and `RDKit-Setup`. Leave them on WiX 5
+  if an upgrade is offered: later versions need a paid license.
 - PowerShell, which is used to fetch the runtimes. Every download is checked against a
   recorded hash.
 

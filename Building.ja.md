@@ -46,6 +46,7 @@ dotnet test RDKit-ExcelTests\RDKit-ExcelTests.csproj -c Release
 ビルドに必要なもの:
 
 - Visual Studio 2026。**Office/SharePoint 開発** ワークロード(アドインが VSTO プロジェクトのため)と、.NET Framework 4.8 のターゲットパックも必要です。
+- Visual Studio の拡張機能 [HeatWave](https://docs.firegiant.com/wix/tutorial/sprint1/install-heatwave/)(無料の Community Edition で構いません)。これがないと、インストーラーのプロジェクト `CDK-Setup` と `RDKit-Setup` を Visual Studio で開けません。WiX の更新を勧められても、WiX 5 のままにしてください。それより新しい版には有償のライセンスが必要です。
 - PowerShell。実行環境のダウンロードに使います。ダウンロードしたものは、すべて記録済みのハッシュと照合します。
 
 Office のマニフェストには、ビルド時にそのコンピューターで作った証明書で署名します。この証明書はバージョン管理に含めていません。ほかの人にインストールしてもらうアドインでは、正式なコード署名証明書に置き換えてください。ビルドの前に、プロジェクトの `ManifestKeyFile` のパスに `.pfx` を置きます。
