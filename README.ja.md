@@ -6,6 +6,35 @@ Excel の数式で分子を扱えます。セルに SMILES、InChI、MOL ブロ�
 
 ![スクリーンショット](image/Worksheet.png?raw=true)
 
+## インストール
+
+アドインは 3 種類あります。迷ったら **RDKit-Excel** を選んでください。
+
+| お使いの環境 | インストールするもの |
+| ---- | ---- |
+| Windows 版の Excel で、管理者としてインストールできる | [RDKit-Excel か CDK-Excel、または両方](#rdkit-excel-と-cdk-excel) |
+| Microsoft 365 の Windows 版 Excel で、管理者権限がない | [RDKit-Web](#rdkit-web) |
+| Excel on the web | [RDKit-Web](#rdkit-web) |
+
+Mac 版の Excel には対応していません。どのアドインも、Java や Python は不要です。
+
+### RDKit-Excel と CDK-Excel
+
+1. **[ダウンロードのページ](https://github.com/k-ujihara/ChemExcel/releases/latest)** を開きます。
+2. **Assets** の一覧で、使いたいほうの `.msi` ファイルをクリックします。
+   - `RDKit-Excel-….msi`: RDKit の関数と、構造から名称への変換
+   - `CDK-Excel-….msi`: CDK の関数と、名称から構造への変換
+3. Excel を閉じて、ダウンロードしたファイルをダブルクリックします。インストーラーには署名がないので、Windows の警告が出たら **詳細情報**、**実行** の順に選びます。
+4. Excel を起動して、セルに数式を入力します。
+   - RDKit-Excel: `=RDKit_MolLogP("c1ccccc1C")` の結果が約 1.995 になる
+   - CDK-Excel: `=CDK_XLogP("c1ccccc1C")` の結果が 2.459 になる
+
+**更新**するときは、新しいバージョンを同じ手順でインストールします。**削除**するときは、Windows の設定の **インストールされているアプリ** を使います。Windows は 64 ビット版が必要です。Excel は 64 ビット版でも 32 ビット版でもかまいません。Visual Studio 2010 Tools for Office Runtime が必要だと表示されたら、[マニュアル](Manual.ja.md#インストール)を見てください。
+
+### RDKit-Web
+
+**[RDKit-Web のページ](https://k-ujihara.github.io/ChemExcel/ja.html)** を開き、Windows 版 Excel か Excel on the web の手順に従います。起動するときにインターネット接続が必要です。
+
 ## できること
 
 - **物性の計算**: 分子量、logP、TPSA をはじめとする多数の記述子
@@ -25,9 +54,9 @@ Excel の数式で分子を扱えます。セルに SMILES、InChI、MOL ブロ�
 | `=Openclatura_IUPACName("CC(=O)Nc1ccccc1")` | `N-phenylacetamide` |
 | `=RDKIT.STRUCTURE("c1ccccc1C")` | 構造(セルの中の画像) |
 
-## 3 種類のアドイン
+## 3 種類のアドインの比較
 
-ChemExcel はこのリポジトリの名前です。実際にインストールするのは、次の 3 つのうち必要なものです。
+ChemExcel はこのリポジトリの名前で、次の 3 つのアドインが入っています。
 
 | | CDK-Excel | RDKit-Excel | [RDKit-Web](RDKit-Web/README.ja.md) |
 | ---- | ---- | ---- | ---- |
@@ -38,8 +67,6 @@ ChemExcel はこのリポジトリの名前です。実際にインストール�
 | **構造の表示** | セルの上に重ねた画像 | セルの上に重ねた画像 | セルの値そのもの |
 | **SD ファイルの取り込み、3D、標準化** | あり | あり | なし |
 | **反応** | あり | あり | あり |
-| **インストール** | [リリースのページ](https://github.com/k-ujihara/ChemExcel/releases/latest)から CDK-Excel のインストーラーをダウンロードして実行(管理者権限が必要) | [リリースのページ](https://github.com/k-ujihara/ChemExcel/releases/latest)から RDKit-Excel のインストーラーをダウンロードして実行(管理者権限が必要) | [サイトから](https://k-ujihara.github.io/ChemExcel/ja.html)(管理者権限は不要) |
-| **必要なもの** | 64 ビット版の Windows と、64 ビット版または 32 ビット版の Excel | 64 ビット版の Windows と、64 ビット版または 32 ビット版の Excel | Microsoft 365 の Excel for Windows、または Excel on the web |
 
 選び方の目安:
 
@@ -47,7 +74,7 @@ ChemExcel はこのリポジトリの名前です。実際にインストール�
 - CDK (Chemistry Development Kit) の機能を使いたいときや、OPSIN を使って名称を構造に変換したいとき: **CDK-Excel**
 - RDKit をインストールせずに手軽に試したいとき: **RDKit-Web**。画像の表示には Excel のプレビュー機能を使っています。
 
-CDK-Excel と RDKit-Excel は一緒にインストールできます。上のスクリーンショットは、両方を 1 枚のシートで使っているところです。3 つとも、Java や Python を事前にインストールする必要はなく、計算はすべて手元のコンピューターで行います。表のリンクからは最新版をダウンロードできます。過去の版と変更点は[リリースのページ](https://github.com/k-ujihara/ChemExcel/releases)にあります。
+CDK-Excel と RDKit-Excel は一緒にインストールできます。上のスクリーンショットは、両方を 1 枚のシートで使っているところです。3 つとも、計算はすべて手元のコンピューターで行います。CDK-Excel と RDKit-Excel の過去の版と変更点は[リリースのページ](https://github.com/k-ujihara/ChemExcel/releases)にあります。
 
 ## ドキュメント
 
