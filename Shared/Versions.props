@@ -6,7 +6,7 @@
   -->
 
   <PropertyGroup>
-    <ChemExcelVersion>1.0.1</ChemExcelVersion>
+    <ChemExcelVersion>1.1.0</ChemExcelVersion>
     <Version>$(ChemExcelVersion)</Version>
     <AssemblyVersion>$(ChemExcelVersion).0</AssemblyVersion>
     <FileVersion>$(ChemExcelVersion).0</FileVersion>

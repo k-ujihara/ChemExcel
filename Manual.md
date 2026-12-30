@@ -27,7 +27,7 @@ listed in [CDK-Functions.md](CDK-Functions.md) and
 ## Installing
 
 Run the installer of CDK-Excel or RDKit-Excel, or both, and start Excel. The version is in
-the name of the file, such as `CDK-Excel-1.0.1.msi`, and in the title of the installer's
+the name of the file, such as `CDK-Excel-1.1.0.msi`, and in the title of the installer's
 window. Installing is for
 the whole machine, so it needs an administrator. Both installers are on the
 [releases page](https://github.com/k-ujihara/ChemExcel/releases/latest);
