@@ -51,24 +51,25 @@ PowerShell 7 が必要です。また、`RDKit-Worker\setup.ps1` を一度実行
 
 ## ほかの人に配る
 
-```
-.\publish.ps1 -BaseUrl https://k-ujihara.github.io/ChemExcel
-```
+利用者は <https://k-ujihara.github.io/ChemExcel/ja.html> からインストールします。Windows 版の Excel では、`install.cmd` が `manifest.xml` をダウンロードし、その人の設定だけに登録します。管理者権限は不要です。ただし、これは Excel が開発中のアドインのために用意している方法です。組織の全員に配る場合は、管理者が Microsoft 365 管理センターの **統合アプリ** で `manifest.xml` を追加します。
 
-これで、そのアドレスにそのままアップロードする `publish\site` と、そこを見るように Excel に指示する `publish\manifest.xml` ができます。アップロードは行いません。サインインを求めずに HTTPS でファイルを配信できるところなら、どこにでも置けます。トップページにはアドインのインストール方法が書いてあります。英語は `index.html`、日本語は `ja.html` で、変えるときは両方を直してください。
+使っている人のアドインが、自動で変わることはありません。同じ手順で別のバージョンを入れるまで、インストールしたバージョンのままです。以前のバージョンもページに並んでいて、それぞれに `install.cmd` と `manifest.xml` があります。ただし、ページと Excel をつなぐ `office.js` は Microsoft が配信していて、更新も Microsoft が行います。
 
-1. `publish\site` の中身をアップロードします。GitHub Pages の場合は `gh-pages` などのブランチに置き、**Settings** > **Pages** で選びます。
-2. そのアドレスの `taskpane.html` がブラウザーで開けることを確認します。
-3. 次のどれかの方法で配ります。
-   - 組織の全員に配る場合は、管理者が Microsoft 365 管理センターの **統合アプリ** で `publish\manifest.xml` を追加します。
-   - Windows を使う数人に配る場合は、そのアドレスの `RDKit-for-Excel.zip` へのリンクを送ります。中には `manifest.xml`、`register.cmd`、`unregister.cmd` が入っています。受け取った人は展開して `register.cmd` を実行し、Excel を起動し直して、**ホーム** > **アドイン** から **RDKit for Excel** を追加します。管理者権限は不要で、変更されるのはその人の設定だけです。ただし、これは Excel が開発中のアドインのために用意している方法です。
-   - または、`manifest.xml` を[共有フォルダー](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/create-a-network-shared-folder-catalog-for-task-pane-and-content-add-ins)に置き、各自が Excel の信頼できるカタログに追加します。
+RDKit.js も、このサイトには置いていません。公開版のアドインは、公式の npm パッケージ [`@rdkit/rdkit`](https://www.npmjs.com/package/@rdkit/rdkit) を [jsDelivr](https://www.jsdelivr.com/) から読み込みます。使うのは常に公開時と同じバージョンで、アドインに書かれたハッシュと合わないファイルはブラウザーが拒否します。`cdn.jsdelivr.net` への接続を遮断しているネットワークでは、どの関数も動きません。バージョン 1.0.0 だけは、RDKit.js もこのサイトから読み込みます。
+
+### 公開
+
+新しいバージョンを公開するには、`Shared/Versions.props` のバージョンを上げて `master` にマージします。このバージョンはデスクトップ版と共通です。マージすると、`.github/workflows/web-addin.yml` がテストを実行し、GitHub Pages の `https://k-ujihara.github.io/ChemExcel/<バージョン>/` に追加します。公開したバージョンは、その後変わりません。バージョンを上げなかったときはトップページだけが更新され、公開されていない変更がアドインにあれば警告が出ます。
+
+`gh-pages` ブランチには、全バージョンのファイルがあります。インストール済みのアドインがここからファイルを読み込むので、ブランチも中のファイルも消さないでください。直下にある `taskpane.html` や `src` などは、フォルダーを分ける前のバージョン 1.0.0 です。
+
+トップページは、英語が `index.html`、日本語が `ja.html` です。変えるときは両方を直してください。公開される内容を確かめるには、`.\publish.ps1 -Site <空のフォルダー>` を実行します。アップロードは行いません。別の場所に置くときは `-BaseUrl` にそのアドレスを指定し、できたフォルダーをアップロードします。サインインを求めずに HTTPS でファイルを配信できる場所が必要です。
 
 ### Excel on the web
 
-アドインは Excel on the web でも動き、`RDKIT.STRUCTURE` の画像も表示されます。`register.cmd` は Windows 版の Excel 用なので、ここでは効きません。代わりに、各自がマニフェストをアップロードします。
+アドインは Excel on the web でも動き、`RDKIT.STRUCTURE` の画像も表示されます。`install.cmd` は Windows 版の Excel 用なので、ここでは効きません。代わりに、各自がマニフェストをアップロードします。
 
-1. `RDKit-for-Excel.zip` から `manifest.xml` を取り出します。
+1. <https://k-ujihara.github.io/ChemExcel/ja.html> から `manifest.xml` をダウンロードします。
 2. Excel on the web でブックを開き、**ホーム** > **アドイン** > **その他の設定** を選びます。
 3. **マイ アドインのアップロード** を選び、`manifest.xml` を指定して **アップロード** を押します。
 4. `=RDKIT.MOLLOGP("c1ccccc1C")` と入力します。答えは約 1.995 です。`=RDKIT.STRUCTURE("c1ccccc1C")` では、トルエンの画像が表示されます。
@@ -77,9 +78,7 @@ PowerShell 7 が必要です。また、`RDKit-Worker\setup.ps1` を一度実行
 
 メニューの日本語の表示は、少し違うかもしれません。アドインはブラウザーに記憶されるので、別のブラウザーを使うときや、ブラウザーのキャッシュを消した後は、もう一度アップロードします。Microsoft の説明は [Manually sideload an add-in to Office on the web](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/sideload-office-add-ins-for-testing)(英語)にあります。
 
-### 変更したとき
-
-そのアドレスのファイルを新しくすれば、全員に自動で届きます。`manifest.xml` が変わるときは、`-Version` を上げて公開し、配り直してください。
+### 開発中のものと一緒に使うとき
 
 公開版と開発中のものは、Excel からは別々のアドインに見えますが、関数名は同じです。一度に使うのは片方だけにしてください。`.\dev.ps1 -Unregister` で開発中のほうを外せます。
 
@@ -95,7 +94,7 @@ PowerShell 7 が必要です。また、`RDKit-Worker\setup.ps1` を一度実行
 
 ## テスト
 
-`dev.ps1` を動かした状態で <https://localhost:3443/checks/index.html> を開きます。Excel を使わずに、Excel が呼び出すのと同じ形でブラウザーから関数を実行し、`checks\expected.json` と比べます。このファイルは、同じ問いに対する RDKit-Excel の答えです。`checks\expect.py` で作り、どちらかの RDKit のバージョンを変えたときは作り直します。
+`.\checks\run.ps1` を実行します。公開される形のアドインを試すには `.\checks\run.ps1 -Published` を実行します。GitHub Actions は、プルリクエストのたびに両方を実行します。結果をブラウザーで見るには、`dev.ps1` を動かした状態で <https://localhost:3443/checks/index.html> を開きます。Excel を使わずに、Excel が呼び出すのと同じ形でブラウザーから関数を実行し、`checks\expected.json` と比べます。このファイルは、同じ問いに対する RDKit-Excel の答えです。`checks\expect.py` で作り、どちらかの RDKit のバージョンを変えたときは作り直します。
 
 関数を追加するには、Excel が読む `functions.json` に項目を、`src\functions.js` に 1 行を、`src\worker.js` に処理を書きます。最初の 2 つが食い違っているときや、RDKit-Excel と比べていない関数があるときは、テストが失敗します。
 

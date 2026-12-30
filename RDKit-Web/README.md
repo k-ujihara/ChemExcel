@@ -67,37 +67,47 @@ the selected cell without a formula, the other shows what the cell holds.
 Giving it to other people
 -------------------------
 
-```
-.\publish.ps1 -BaseUrl https://k-ujihara.github.io/ChemExcel
-```
+People install it from <https://k-ujihara.github.io/ChemExcel/>. In Excel for Windows,
+`install.cmd` downloads `manifest.xml` and registers it for the current user, without an
+administrator. It is the way Excel offers for add-ins under development. For everybody in an
+organization, an administrator adds `manifest.xml` in the Microsoft 365 admin center, under
+**Integrated apps**.
 
-makes `publish\site`, to be uploaded to that address as it is, and `publish\manifest.xml`,
-which tells Excel to look there. It uploads nothing itself. Any host that serves files over
-HTTPS without asking for a sign-in will do. Its front page tells people how
-to install the add-in: `index.html` in English and `ja.html` in Japanese, to be changed together.
+Nobody's add-in changes by itself. It stays at the installed version until another one is
+installed in the same way. The page lists the older versions, each with an `install.cmd` and a
+`manifest.xml` of its own. One part is out of our hands: `office.js`, which connects the page to
+Excel, comes from Microsoft, and Microsoft updates it.
 
-1. Upload the contents of `publish\site`. For GitHub Pages that is a branch such as
-   `gh-pages`, chosen under **Settings** > **Pages**.
-2. Check that `taskpane.html` opens at that address in a browser.
-3. Hand it out, in one of these ways:
-   - For everybody in an organization, an administrator adds `publish\manifest.xml` in the
-     Microsoft 365 admin center, under **Integrated apps**.
-   - For a few people on Windows, send them the link to `RDKit-for-Excel.zip` at that
-     address, which holds `manifest.xml`, `register.cmd` and `unregister.cmd`. Each extracts
-     it, runs `register.cmd`, starts Excel again and adds **RDKit for Excel** from **Home** >
-     **Add-ins**. It needs no administrator and changes
-     things for that user only, but it is the way Excel offers for add-ins under development.
-   - Or put `manifest.xml` in a
-     [shared folder](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/create-a-network-shared-folder-catalog-for-task-pane-and-content-add-ins)
-     that each person adds to Excel's trusted catalogs.
+RDKit.js is not on our site either. The published add-in loads the official npm package,
+[`@rdkit/rdkit`](https://www.npmjs.com/package/@rdkit/rdkit), from [jsDelivr](https://www.jsdelivr.com/),
+always in the version it was published with. The browser refuses a file whose hash is not the
+one written in the add-in. Where a network blocks `cdn.jsdelivr.net`, no function works.
+Version 1.0.0 has its RDKit.js on our site.
+
+### Publishing
+
+To publish a new version, raise the version in `Shared/Versions.props`, which the desktop
+add-ins share, and merge it into `master`. `.github/workflows/web-addin.yml` then runs the
+tests and adds the version to GitHub Pages, as `https://k-ujihara.github.io/ChemExcel/<version>/`.
+A version that is published never changes. If the version is not raised, only the front page
+is updated, and the run shows a warning when the add-in has changes that were not published.
+
+The `gh-pages` branch keeps the files of all versions. Do not delete it or anything in it:
+installed add-ins load their files from there. The files at its top, such as `taskpane.html`
+and `src`, are version 1.0.0, which came before the folders.
+
+The front page is `index.html` in English and `ja.html` in Japanese, to be changed together. To
+see what would be published, run `.\publish.ps1 -Site <an empty folder>`. It uploads nothing.
+For another host, add `-BaseUrl` with its address, and upload the folder there. The host has to
+serve files over HTTPS without asking for a sign-in.
 
 ### Excel on the web
 
 The add-in works in Excel on the web too, the pictures of `RDKIT.STRUCTURE` included.
-`register.cmd` is for Excel for Windows and does nothing here. Each person uploads the
+`install.cmd` is for Excel for Windows and does nothing here. Each person uploads the
 manifest instead:
 
-1. Extract `manifest.xml` from `RDKit-for-Excel.zip`.
+1. Download `manifest.xml` from <https://k-ujihara.github.io/ChemExcel/>.
 2. Open a workbook in Excel on the web and choose **Home** > **Add-ins** > **More Settings**.
 3. Choose **Upload My Add-in**, select `manifest.xml`, and choose **Upload**.
 4. Enter `=RDKIT.MOLLOGP("c1ccccc1C")`. The answer is about 1.995.
@@ -110,10 +120,7 @@ The browser remembers the add-in, so it has to be uploaded again in another brow
 the browser's cache is cleared. Microsoft describes this under
 [Manually sideload an add-in to Office on the web](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/sideload-office-add-ins-for-testing).
 
-### When something changes
-
-New files at the address reach everybody by themselves. When `manifest.xml` changes,
-publish with a higher `-Version` and hand it out again.
+### Together with the one under development
 
 The published add-in and the one under development are two add-ins to Excel, with the same
 function names. Use one at a time: `.\dev.ps1 -Unregister` puts this one away.
@@ -132,7 +139,9 @@ What to find out in Excel
 Tests
 -----
 
-With `dev.ps1` running, open <https://localhost:3443/checks/index.html>. It runs the
+Run `.\checks\run.ps1`, or `.\checks\run.ps1 -Published` for the add-in as it would be
+published. GitHub Actions runs both for every pull request. Or, to see the results
+in a browser, open <https://localhost:3443/checks/index.html> with `dev.ps1` running. It runs the
 functions as Excel would call them, in a browser and without Excel, and compares them with
 `checks\expected.json`: what RDKit-Excel answers to the same questions. `checks\expect.py`
 writes that file, and is to be run again when either side moves to another RDKit.
