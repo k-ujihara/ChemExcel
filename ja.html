@@ -24,31 +24,39 @@
 </table>
 <h2>インストール</h2>
 <p>Microsoft 365 の Windows 版 Excel と、Excel on the web が対象です。管理者権限は要りません。</p>
-<p><a class="download" href="RDKit-for-Excel.zip">RDKit-for-Excel.zip をダウンロード</a></p>
+<p>最新バージョンは 1.1.0 です。アドインは自動では更新されません。更新するには、もう一度インストールしてください。
+以前のバージョンは<a href="#versions">バージョン一覧</a>にあります。</p>
 <h3>Windows 版 Excel</h3>
 <ol>
-  <li>zip ファイルをすべて展開します。</li>
-  <li><code>register.cmd</code> をダブルクリックします。</li>
+  <li><a href="install.cmd" download>install.cmd</a> をダウンロードし、ダブルクリックします。Windows の警告が出たら、<b>[詳細情報]</b>、<b>[実行]</b> の順に選びます。</li>
   <li>Excel を起動し直し、<b>[ホーム]</b> &gt; <b>[アドイン]</b> から <b>RDKit for Excel</b> を選びます(最初の 1 回だけ)。</li>
   <li><code>=RDKIT.STRUCTURE("c1ccccc1C")</code> と入力し、トルエンの構造式が出れば完了です。</li>
 </ol>
-<p>やめるときは <code>unregister.cmd</code> をダブルクリックし、Excel を起動し直します。</p>
+<p>やめるときは <a href="uninstall.cmd" download>uninstall.cmd</a> をダウンロードしてダブルクリックし、Excel を起動し直します。</p>
 <h3>Excel on the web</h3>
 <ol>
-  <li>zip ファイルから <code>manifest.xml</code> を取り出します。<code>register.cmd</code> は使いません。</li>
+  <li><a href="manifest.xml" download>manifest.xml</a> をダウンロードします。</li>
   <li>Excel on the web でブックを開き、<b>[ホーム]</b> &gt; <b>[アドイン]</b> &gt; <b>[その他の設定]</b> を選びます。</li>
   <li><b>[マイ アドインのアップロード]</b> を選び、<code>manifest.xml</code> を指定して <b>[アップロード]</b> を押します。</li>
   <li><code>=RDKIT.STRUCTURE("c1ccccc1C")</code> と入力し、トルエンの構造式が出れば完了です。</li>
 </ol>
 <p>アドインはブラウザーに記憶されます。別のブラウザーを使うときや、ブラウザーのキャッシュを消した後は、もう一度アップロードしてください。
 計算はブラウザーの中で行いますが、ブック自体は、Excel on the web の通常の動作としてクラウドに保存されます。</p>
+<h3 id="versions">バージョン一覧</h3>
+<p>特定のバージョンを入れるには、Windows 版ではその <code>install.cmd</code> を、Excel on the web ではその <code>manifest.xml</code> を使い、
+上と同じ手順でインストールします。今のバージョンと置き換わります。</p>
+<ul>
+  <li>1.1.0: <a href="1.1.0/install.cmd" download="install-1.1.0.cmd">install.cmd</a>, <a href="1.1.0/manifest.xml" download="manifest-1.1.0.xml">manifest.xml</a></li>
+  <li>1.0.0: <a href="1.0.0/install.cmd" download="install-1.0.0.cmd">install.cmd</a>, <a href="1.0.0/manifest.xml" download="manifest-1.0.0.xml">manifest.xml</a></li>
+</ul>
 <h3>ご注意</h3>
 <p>セル内の構造式には Excel のプレビュー段階の機能を使っているため、バージョンによっては表示されないことがあります。</p>
+<p>アドインは、RDKit を <code>cdn.jsdelivr.net</code> から読み込みます。このアドレスへの接続を遮断しているネットワークでは動きません。</p>
 
 <footer>
   <a href="https://github.com/k-ujihara/ChemExcel">ソースコード</a> |
   <a href="LICENSE">ライセンス</a> |
-  <a href="licenses/THIRD-PARTY.txt">RDKit.js とその部品のライセンス</a><br>
+  <a href="1.1.0/licenses/THIRD-PARTY.txt">RDKit.js とその部品のライセンス</a><br>
   <span lang="en">Portions of this software are copyright © 2024 The FreeType Project (www.freetype.org). All rights reserved.</span>
 </footer>
 </body>

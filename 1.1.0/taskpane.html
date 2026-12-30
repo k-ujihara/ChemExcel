@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RDKit for Excel</title>
+  <!-- The beta library: LocalImage cell values are a preview API. -->
+  <script src="https://appsforoffice.microsoft.com/lib/beta/hosted/office.js"></script>
+  <script src="src/functions.js"></script>
+  <script src="src/taskpane.js" defer></script>
+  <style>
+    body { font: 14px "Segoe UI", sans-serif; margin: 16px; }
+    button { display: block; margin: 8px 0; }
+    textarea { display: block; box-sizing: border-box; width: 100%; margin: 4px 0; font-family: Consolas, monospace; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f3f3f3; color: #222; padding: 8px; }
+  </style>
+</head>
+<body>
+  <h1 style="font-size: 18px">RDKit for Excel</h1>
+  <p id="status">Loading RDKit.js...</p>
+  <label for="molecule">Molecule, as SMILES or a MOL block</label>
+  <textarea id="molecule" rows="3" spellcheck="false">CC(C)Cc1ccc(cc1)C(C)C(=O)O</textarea>
+  <button id="write">Write a structure to the selected cell without a formula</button>
+  <button id="inspect">Show what the selected cell holds</button>
+  <pre id="output"></pre>
+  <p style="font-size: 12px">
+    Portions of this software are copyright © 2024 The FreeType Project
+    (<a href="https://freetype.org" target="_blank" rel="noopener">www.freetype.org</a>). All rights reserved.
+    <a href="licenses/THIRD-PARTY.txt" target="_blank" rel="noopener">Licences of RDKit.js and its parts</a>
+  </p>
+</body>
+</html>

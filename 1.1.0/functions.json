@@ -1,0 +1,712 @@
+{
+  "allowCustomDataForDataTypeAny": true,
+  "functions": [
+    {
+      "id": "STRUCTURE",
+      "name": "STRUCTURE",
+      "description": "Draws the molecule, as the value of the cell.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" },
+        { "name": "width", "description": "Width in pixels. Default 300.", "type": "number", "dimensionality": "scalar", "optional": true },
+        { "name": "height", "description": "Height in pixels. Default 200.", "type": "number", "dimensionality": "scalar", "optional": true },
+        { "name": "highlight", "description": "SMARTS of a substructure to highlight.", "type": "string", "dimensionality": "scalar", "optional": true }
+      ],
+      "result": { "type": "any", "dimensionality": "scalar" }
+    },
+    {
+      "id": "SMILES",
+      "name": "SMILES",
+      "description": "Returns the SMILES.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" },
+        { "name": "isomericSmiles", "description": "Keep stereochemistry. Default TRUE.", "type": "boolean", "dimensionality": "scalar", "optional": true },
+        { "name": "kekuleSmiles", "description": "Write Kekule form. Default FALSE.", "type": "boolean", "dimensionality": "scalar", "optional": true },
+        { "name": "rootedAtAtom", "description": "Start at this atom. Default -1, meaning anywhere.", "type": "number", "dimensionality": "scalar", "optional": true },
+        { "name": "canonical", "description": "Write the canonical SMILES. Default TRUE.", "type": "boolean", "dimensionality": "scalar", "optional": true },
+        { "name": "allBondsExplicit", "description": "Write every bond. Default FALSE.", "type": "boolean", "dimensionality": "scalar", "optional": true },
+        { "name": "allHsExplicit", "description": "Write every hydrogen count. Default FALSE.", "type": "boolean", "dimensionality": "scalar", "optional": true }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "SMARTS",
+      "name": "SMARTS",
+      "description": "Returns the SMARTS.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" },
+        { "name": "isomericSmarts", "description": "Keep stereochemistry. Default TRUE.", "type": "boolean", "dimensionality": "scalar", "optional": true }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "INCHI",
+      "name": "INCHI",
+      "description": "Returns the InChI.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" },
+        { "name": "options", "description": "InChI options, such as /FixedH.", "type": "string", "dimensionality": "scalar", "optional": true }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "HASSUBSTRUCTMATCH",
+      "name": "HASSUBSTRUCTMATCH",
+      "description": "Says whether the molecule contains the substructure.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" },
+        { "name": "smarts", "description": "SMARTS of the substructure to look for.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "boolean", "dimensionality": "scalar" }
+    },
+    {
+      "id": "COUNTSUBSTRUCTMATCHES",
+      "name": "COUNTSUBSTRUCTMATCHES",
+      "description": "Returns how many times the substructure occurs in the molecule.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" },
+        { "name": "smarts", "description": "SMARTS of the substructure to look for.", "type": "string", "dimensionality": "scalar" },
+        { "name": "uniquify", "description": "Count symmetry-equivalent matches once. Default TRUE.", "type": "boolean", "dimensionality": "scalar", "optional": true }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "MORGANFINGERPRINT",
+      "name": "MORGANFINGERPRINT",
+      "description": "Returns the Morgan (circular) fingerprint.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" },
+        { "name": "radius", "description": "How far from each atom to look. Default 2.", "type": "number", "dimensionality": "scalar", "optional": true },
+        { "name": "nBits", "description": "The length of the fingerprint. Default 2048.", "type": "number", "dimensionality": "scalar", "optional": true }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "RUNREACTIONSMILES",
+      "name": "RUNREACTIONSMILES",
+      "description": "Applies a reaction SMARTS to the reactants.",
+      "parameters": [
+        { "name": "reaction", "description": "The reaction SMARTS, such as [C:1]>>[C:1]C.", "type": "string", "dimensionality": "scalar" },
+        { "name": "reactants", "description": "The reactants as SMILES, joined by a full stop.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "TVERSKYSIMILARITY",
+      "name": "TVERSKYSIMILARITY",
+      "description": "Returns the Tversky similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" },
+        { "name": "a", "description": "The weight of the first fingerprint.", "type": "number", "dimensionality": "scalar" },
+        { "name": "b", "description": "The weight of the second fingerprint.", "type": "number", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "CXSMILES",
+      "name": "CXSMILES",
+      "description": "Returns the CXSMILES.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "INCHIKEY",
+      "name": "INCHIKEY",
+      "description": "Returns the InChIKey.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "MOLBLOCK",
+      "name": "MOLBLOCK",
+      "description": "Returns the MOL block.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "ADDHS",
+      "name": "ADDHS",
+      "description": "Adds explicit hydrogens.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "REMOVEHS",
+      "name": "REMOVEHS",
+      "description": "Removes explicit hydrogens.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "RDKFINGERPRINT",
+      "name": "RDKFINGERPRINT",
+      "description": "Returns the RDKit fingerprint.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "PATTERNFINGERPRINT",
+      "name": "PATTERNFINGERPRINT",
+      "description": "Returns the pattern fingerprint.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "MACCSKEYSFINGERPRINT",
+      "name": "MACCSKEYSFINGERPRINT",
+      "description": "Returns the MACCS keys fingerprint.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "HASHEDATOMPAIRFINGERPRINT",
+      "name": "HASHEDATOMPAIRFINGERPRINT",
+      "description": "Returns the hashed atom pair fingerprint.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "HASHEDTOPOLOGICALTORSIONFINGERPRINT",
+      "name": "HASHEDTOPOLOGICALTORSIONFINGERPRINT",
+      "description": "Returns the hashed topological torsion fingerprint.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "string", "dimensionality": "scalar" }
+    },
+    {
+      "id": "CHI0N",
+      "name": "CHI0N",
+      "description": "Returns Chi0n.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "CHI0V",
+      "name": "CHI0V",
+      "description": "Returns Chi0v.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "CHI1N",
+      "name": "CHI1N",
+      "description": "Returns Chi1n.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "CHI1V",
+      "name": "CHI1V",
+      "description": "Returns Chi1v.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "CHI2N",
+      "name": "CHI2N",
+      "description": "Returns Chi2n.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "CHI2V",
+      "name": "CHI2V",
+      "description": "Returns Chi2v.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "CHI3N",
+      "name": "CHI3N",
+      "description": "Returns Chi3n.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "CHI3V",
+      "name": "CHI3V",
+      "description": "Returns Chi3v.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "CHI4N",
+      "name": "CHI4N",
+      "description": "Returns Chi4n.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "CHI4V",
+      "name": "CHI4V",
+      "description": "Returns Chi4v.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "KAPPA1",
+      "name": "KAPPA1",
+      "description": "Returns Kappa1.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "KAPPA2",
+      "name": "KAPPA2",
+      "description": "Returns Kappa2.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "KAPPA3",
+      "name": "KAPPA3",
+      "description": "Returns Kappa3.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "PHI",
+      "name": "PHI",
+      "description": "Returns Phi.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "HALLKIERALPHA",
+      "name": "HALLKIERALPHA",
+      "description": "Returns the Hall-Kier alpha.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "LABUTEASA",
+      "name": "LABUTEASA",
+      "description": "Returns the Labute approximate surface area.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "TPSA",
+      "name": "TPSA",
+      "description": "Returns the topological polar surface area.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "MOLLOGP",
+      "name": "MOLLOGP",
+      "description": "Returns the Crippen logP.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "MOLMR",
+      "name": "MOLMR",
+      "description": "Returns the Crippen molar refractivity.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "MOLWT",
+      "name": "MOLWT",
+      "description": "Returns the average molecular weight.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "EXACTMOLWT",
+      "name": "EXACTMOLWT",
+      "description": "Returns the exact molecular weight.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "FRACTIONCSP3",
+      "name": "FRACTIONCSP3",
+      "description": "Returns the fraction of sp3 carbons.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMLIPINSKIHBA",
+      "name": "NUMLIPINSKIHBA",
+      "description": "Returns the number of Lipinski hydrogen bond acceptors.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMLIPINSKIHBD",
+      "name": "NUMLIPINSKIHBD",
+      "description": "Returns the number of Lipinski hydrogen bond donors.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMHBA",
+      "name": "NUMHBA",
+      "description": "Returns the number of hydrogen bond acceptors.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMHBD",
+      "name": "NUMHBD",
+      "description": "Returns the number of hydrogen bond donors.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMROTATABLEBONDS",
+      "name": "NUMROTATABLEBONDS",
+      "description": "Returns the number of rotatable bonds.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMATOMS",
+      "name": "NUMATOMS",
+      "description": "Returns the number of atoms.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMBONDS",
+      "name": "NUMBONDS",
+      "description": "Returns the number of bonds.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMHEAVYATOMS",
+      "name": "NUMHEAVYATOMS",
+      "description": "Returns the number of heavy atoms.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMHETEROATOMS",
+      "name": "NUMHETEROATOMS",
+      "description": "Returns the number of heteroatoms.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMAMIDEBONDS",
+      "name": "NUMAMIDEBONDS",
+      "description": "Returns the number of amide bonds.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMRINGS",
+      "name": "NUMRINGS",
+      "description": "Returns the number of rings.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMAROMATICRINGS",
+      "name": "NUMAROMATICRINGS",
+      "description": "Returns the number of aromatic rings.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMALIPHATICRINGS",
+      "name": "NUMALIPHATICRINGS",
+      "description": "Returns the number of aliphatic rings.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMSATURATEDRINGS",
+      "name": "NUMSATURATEDRINGS",
+      "description": "Returns the number of saturated rings.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMHETEROCYCLES",
+      "name": "NUMHETEROCYCLES",
+      "description": "Returns the number of heterocycles.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMAROMATICHETEROCYCLES",
+      "name": "NUMAROMATICHETEROCYCLES",
+      "description": "Returns the number of aromatic heterocycles.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMSATURATEDHETEROCYCLES",
+      "name": "NUMSATURATEDHETEROCYCLES",
+      "description": "Returns the number of saturated heterocycles.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMALIPHATICHETEROCYCLES",
+      "name": "NUMALIPHATICHETEROCYCLES",
+      "description": "Returns the number of aliphatic heterocycles.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMSPIROATOMS",
+      "name": "NUMSPIROATOMS",
+      "description": "Returns the number of spiro atoms.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMBRIDGEHEADATOMS",
+      "name": "NUMBRIDGEHEADATOMS",
+      "description": "Returns the number of bridgehead atoms.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMATOMSTEREOCENTERS",
+      "name": "NUMATOMSTEREOCENTERS",
+      "description": "Returns the number of atom stereocentres.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "NUMUNSPECIFIEDATOMSTEREOCENTERS",
+      "name": "NUMUNSPECIFIEDATOMSTEREOCENTERS",
+      "description": "Returns the number of unspecified atom stereocentres.",
+      "parameters": [
+        { "name": "molecule", "description": "SMILES, a MOL block, or a structure cell.", "type": "any", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "TANIMOTOSIMILARITY",
+      "name": "TANIMOTOSIMILARITY",
+      "description": "Returns the Tanimoto similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint, as RDKIT.RDKFINGERPRINT and the like return it.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "DICESIMILARITY",
+      "name": "DICESIMILARITY",
+      "description": "Returns the Dice similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint, as RDKIT.RDKFINGERPRINT and the like return it.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "COSINESIMILARITY",
+      "name": "COSINESIMILARITY",
+      "description": "Returns the cosine similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint, as RDKIT.RDKFINGERPRINT and the like return it.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "SOKALSIMILARITY",
+      "name": "SOKALSIMILARITY",
+      "description": "Returns the Sokal similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint, as RDKIT.RDKFINGERPRINT and the like return it.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "RUSSELSIMILARITY",
+      "name": "RUSSELSIMILARITY",
+      "description": "Returns the Russel similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint, as RDKIT.RDKFINGERPRINT and the like return it.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "ALLBITSIMILARITY",
+      "name": "ALLBITSIMILARITY",
+      "description": "Returns the all-bit similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint, as RDKIT.RDKFINGERPRINT and the like return it.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "KULCZYNSKISIMILARITY",
+      "name": "KULCZYNSKISIMILARITY",
+      "description": "Returns the Kulczynski similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint, as RDKIT.RDKFINGERPRINT and the like return it.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "MCCONNAUGHEYSIMILARITY",
+      "name": "MCCONNAUGHEYSIMILARITY",
+      "description": "Returns the McConnaughey similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint, as RDKIT.RDKFINGERPRINT and the like return it.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "ASYMMETRICSIMILARITY",
+      "name": "ASYMMETRICSIMILARITY",
+      "description": "Returns the asymmetric similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint, as RDKIT.RDKFINGERPRINT and the like return it.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "BRAUNBLANQUETSIMILARITY",
+      "name": "BRAUNBLANQUETSIMILARITY",
+      "description": "Returns the Braun-Blanquet similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint, as RDKIT.RDKFINGERPRINT and the like return it.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "ONBITSIMILARITY",
+      "name": "ONBITSIMILARITY",
+      "description": "Returns the on-bit similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint, as RDKIT.RDKFINGERPRINT and the like return it.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    },
+    {
+      "id": "ROGOTGOLDBERGSIMILARITY",
+      "name": "ROGOTGOLDBERGSIMILARITY",
+      "description": "Returns the Rogot-Goldberg similarity.",
+      "parameters": [
+        { "name": "fingerprint1", "description": "The first fingerprint, as RDKIT.RDKFINGERPRINT and the like return it.", "type": "string", "dimensionality": "scalar" },
+        { "name": "fingerprint2", "description": "The second fingerprint.", "type": "string", "dimensionality": "scalar" }
+      ],
+      "result": { "type": "number", "dimensionality": "scalar" }
+    }
+  ]
+}
