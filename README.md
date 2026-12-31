@@ -17,9 +17,11 @@ There are three add-ins. If you are not sure which one you want, take **RDKit-Ex
 | ---- | ---- |
 | Excel for Windows, and can install programs as administrator | [RDKit-Excel or CDK-Excel, or both](#rdkit-excel-and-cdk-excel) |
 | Excel for Windows with Microsoft 365, but are not an administrator | [RDKit-Web](#rdkit-web) |
+| Excel for Mac | [RDKit-Web](#rdkit-web) |
 | Excel on the web | [RDKit-Web](#rdkit-web) |
 
-Excel for Mac is not supported. None of the add-ins needs Java or Python.
+RDKit-Excel and CDK-Excel run in Excel for Windows only. None of the add-ins needs Java or
+Python.
 
 ### RDKit-Excel and CDK-Excel
 
@@ -41,7 +43,7 @@ installer asks for the Visual Studio 2010 Tools for Office Runtime, see
 ### RDKit-Web
 
 Open the **[page of RDKit-Web](https://k-ujihara.github.io/ChemExcel/)** and follow the steps for
-Excel for Windows or for Excel on the web. It needs an Internet connection to start.
+Excel for Windows, Excel for Mac or Excel on the web. It needs an Internet connection to start.
 
 What it can do
 --------------

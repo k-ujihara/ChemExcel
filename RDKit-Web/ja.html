@@ -23,7 +23,7 @@
   <tr><td><code>=RDKIT.TPSA(A1)</code></td><td>トポロジカル極性表面積</td></tr>
 </table>
 <h2>インストール</h2>
-<p>Microsoft 365 の Windows 版 Excel と、Excel on the web が対象です。管理者権限は要りません。</p>
+<p>Microsoft 365 の Windows 版 Excel、Mac 版 Excel、Excel on the web が対象です。管理者権限は要りません。</p>
 <p>最新バージョンは {{VERSION}} です。アドインは自動では更新されません。更新するには、もう一度インストールしてください。
 以前のバージョンは<a href="#versions">バージョン一覧</a>にあります。</p>
 <h3>Windows 版 Excel</h3>
@@ -33,6 +33,15 @@
   <li><code>=RDKIT.STRUCTURE("c1ccccc1C")</code> と入力し、トルエンの構造式が出れば完了です。</li>
 </ol>
 <p>やめるときは <a href="uninstall.cmd" download>uninstall.cmd</a> をダウンロードしてダブルクリックし、Excel を起動し直します。</p>
+<h3>Mac 版 Excel</h3>
+<ol>
+  <li><a href="manifest.xml" download>manifest.xml</a> をダウンロードします。</li>
+  <li>Finder で <b>Cmd+Shift+G</b> を押し、<code>~/Library/Containers/com.microsoft.Excel/Data/Documents</code> に移動します。</li>
+  <li><code>wef</code> フォルダーを開き(なければ作り)、<code>manifest.xml</code> をコピーします。</li>
+  <li>Excel を起動し直し、<b>[ホーム]</b> &gt; <b>[アドイン]</b> から <b>RDKit for Excel</b> を選びます。</li>
+  <li><code>=RDKIT.STRUCTURE("c1ccccc1C")</code> と入力し、トルエンの構造式が出れば完了です。</li>
+</ol>
+<p>やめるときは、Microsoft の <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache">Clear the Office cache</a>(英語)の手順に従います。この方法で入れたアドインは、すべて削除されます。</p>
 <h3>Excel on the web</h3>
 <ol>
   <li><a href="manifest.xml" download>manifest.xml</a> をダウンロードします。</li>
@@ -43,8 +52,8 @@
 <p>アドインはブラウザーに記憶されます。別のブラウザーを使うときや、ブラウザーのキャッシュを消した後は、もう一度アップロードしてください。
 計算はブラウザーの中で行いますが、ブック自体は、Excel on the web の通常の動作としてクラウドに保存されます。</p>
 <h3 id="versions">バージョン一覧</h3>
-<p>特定のバージョンを入れるには、Windows 版ではその <code>install.cmd</code> を、Excel on the web ではその <code>manifest.xml</code> を使い、
-上と同じ手順でインストールします。今のバージョンと置き換わります。</p>
+<p>特定のバージョンを入れるには、Windows 版ではその <code>install.cmd</code> を、Mac 版と Excel on the web ではその <code>manifest.xml</code> を使い、
+上と同じ手順でインストールします。今のバージョンと置き換わります。Mac 版では、ファイル名を <code>manifest.xml</code> にして、前のファイルに上書きしてください。</p>
 <ul>
 {{VERSIONS}}
 </ul>

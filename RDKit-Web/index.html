@@ -23,7 +23,7 @@ structures as the values of cells. Everything is calculated inside Excel: molecu
   <tr><td><code>=RDKIT.TPSA(A1)</code></td><td>Its topological polar surface area</td></tr>
 </table>
 <h2>Install</h2>
-<p>For Excel for Windows with Microsoft 365, and for Excel on the web. It needs no administrator.</p>
+<p>For Excel for Windows with Microsoft 365, Excel for Mac and Excel on the web. It needs no administrator.</p>
 <p>The latest version is {{VERSION}}. The add-in does not update itself: to update it, install it again.
 For an older version, see <a href="#versions">Versions</a>.</p>
 <h3>Excel for Windows</h3>
@@ -33,6 +33,15 @@ For an older version, see <a href="#versions">Versions</a>.</p>
   <li>Enter <code>=RDKIT.STRUCTURE("c1ccccc1C")</code>. A picture of toluene appears.</li>
 </ol>
 <p>To remove it, download <a href="uninstall.cmd" download>uninstall.cmd</a>, double-click it, and start Excel again.</p>
+<h3>Excel for Mac</h3>
+<ol>
+  <li>Download <a href="manifest.xml" download>manifest.xml</a>.</li>
+  <li>In Finder, press <b>Cmd+Shift+G</b> and go to <code>~/Library/Containers/com.microsoft.Excel/Data/Documents</code>.</li>
+  <li>Open the folder <code>wef</code>, or create it if there is none, and copy <code>manifest.xml</code> into it.</li>
+  <li>Start Excel again and choose <b>Home</b> &gt; <b>Add-ins</b> &gt; <b>RDKit for Excel</b>.</li>
+  <li>Enter <code>=RDKIT.STRUCTURE("c1ccccc1C")</code>. A picture of toluene appears.</li>
+</ol>
+<p>To remove it, follow <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache">Clear the Office cache</a> by Microsoft. That removes all add-ins installed in this way.</p>
 <h3>Excel on the web</h3>
 <ol>
   <li>Download <a href="manifest.xml" download>manifest.xml</a>.</li>
@@ -43,8 +52,8 @@ For an older version, see <a href="#versions">Versions</a>.</p>
 <p>The browser remembers the add-in. Upload it again in another browser, or after clearing the browser's cache.
 The calculation runs in your browser, but the workbook itself is kept in the cloud, as always in Excel on the web.</p>
 <h3 id="versions">Versions</h3>
-<p>To install a specific version, use its <code>install.cmd</code> in Excel for Windows, or its <code>manifest.xml</code> in Excel on the web,
-in the same way as above. It replaces the version you have.</p>
+<p>To install a specific version, use its <code>install.cmd</code> in Excel for Windows, or its <code>manifest.xml</code> in Excel for Mac and Excel on the web,
+in the same way as above. It replaces the version you have. In Excel for Mac, give the file the name <code>manifest.xml</code>, so that it takes the place of the earlier one.</p>
 <ul>
 {{VERSIONS}}
 </ul>
