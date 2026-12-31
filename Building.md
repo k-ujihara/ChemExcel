@@ -26,10 +26,7 @@ pip builds together with the SHA-256 each download is checked against;
 `CDK-Worker\pom.xml` names the Java libraries; and `RDKit-Worker\requirements.txt`
 names the Python ones. Change it there and rebuild.
 
-The installers pass all of this on, so its licences go with it, in the
-`licenses\THIRD-PARTY.txt` of each worker. Bring that file up to date whenever a version
-changes. For the Java libraries the build checks it, and stops at a `.jar` the file does
-not name; for the Python side nothing does.
+The installers pass all of this on, so its licences go with it, in the `licenses\THIRD-PARTY.txt` of each worker. Bring that file up to date whenever a version changes. The build checks it, and stops at a Java library, a Python package or a version of Python that the file does not name. It does not look for the libraries inside a Python package, such as FreeType in Pillow, so go through those as well when raising a version.
 
 | | Version | In the installer |
 | ---- | ---- | ---- |

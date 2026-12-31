@@ -14,7 +14,7 @@ Excel に組み込まれたブラウザーで [RDKit.js](https://github.com/rdki
 
 `A1` には SMILES か MOL ブロックを入れます。`RDKIT.STRUCTURE` で作った構造でもかまいません。その画像は、代替テキストとして SMILES を持っています。
 
-画像は `LocalImage` というセル値です。これは**プレビュー** API で、Microsoft は本番環境では使わないようにとしています。カスタム関数からこれを返すことについては、文書に記載がありません。Excel for Windows のビルド 20625 と、Excel on the web で動きます。
+画像は `LocalImage` というセル値です。これは**プレビュー** API で、Microsoft は本番環境では使わないようにとしています。カスタム関数からこれを返すことについては、文書に記載がありません。
 
 ## 使える関数
 
@@ -55,15 +55,25 @@ PowerShell 7 が必要です。また、`RDKit-Worker\setup.ps1` を一度実行
 
 使っている人のアドインが、自動で変わることはありません。同じ手順で別のバージョンを入れるまで、インストールしたバージョンのままです。以前のバージョンもページに並んでいて、それぞれに `install.cmd` と `manifest.xml` があります。ただし、ページと Excel をつなぐ `office.js` は Microsoft が配信していて、更新も Microsoft が行います。
 
-RDKit.js も、このサイトには置いていません。公開版のアドインは、公式の npm パッケージ [`@rdkit/rdkit`](https://www.npmjs.com/package/@rdkit/rdkit) を [jsDelivr](https://www.jsdelivr.com/) から読み込みます。使うのは常に公開時と同じバージョンで、アドインに書かれたハッシュと合わないファイルはブラウザーが拒否します。`cdn.jsdelivr.net` への接続を遮断しているネットワークでは、どの関数も動きません。バージョン 1.0.0 だけは、RDKit.js もこのサイトから読み込みます。
+RDKit.js も、このサイトには置いていません。公開版のアドインは、公式の npm パッケージ [`@rdkit/rdkit`](https://www.npmjs.com/package/@rdkit/rdkit) を [jsDelivr](https://www.jsdelivr.com/) から読み込みます。使うのは常に公開時と同じバージョンで、アドインに書かれたハッシュと合わないファイルはブラウザーが拒否します。`cdn.jsdelivr.net` への接続を遮断しているネットワークでは、どの関数も動きません。
 
 ### 公開
 
 新しいバージョンを公開するには、`Shared/Versions.props` のバージョンを上げて `master` にマージします。このバージョンはデスクトップ版と共通です。マージすると、`.github/workflows/web-addin.yml` がテストを実行し、GitHub Pages の `https://k-ujihara.github.io/ChemExcel/<バージョン>/` に追加します。公開したバージョンは、その後変わりません。バージョンを上げなかったときはトップページだけが更新され、公開されていない変更がアドインにあれば警告が出ます。
 
-`gh-pages` ブランチには、全バージョンのファイルがあります。インストール済みのアドインがここからファイルを読み込むので、ブランチも中のファイルも消さないでください。直下にある `taskpane.html` や `src` などは、フォルダーを分ける前のバージョン 1.0.0 です。
+`gh-pages` ブランチには、全バージョンのファイルがあります。インストール済みのアドインがここからファイルを読み込むので、ブランチも中のファイルも消さないでください。
 
 トップページは、英語が `index.html`、日本語が `ja.html` です。変えるときは両方を直してください。公開される内容を確かめるには、`.\publish.ps1 -Site <空のフォルダー>` を実行します。アップロードは行いません。別の場所に置くときは `-BaseUrl` にそのアドレスを指定し、できたフォルダーをアップロードします。サインインを求めずに HTTPS でファイルを配信できる場所が必要です。
+
+### Mac 版の Excel
+
+アドインは Mac 版の Excel でも動きます。`install.cmd` は Windows 用なので、代わりに、Excel が起動時に読むフォルダーへマニフェストを置きます。
+
+1. <https://k-ujihara.github.io/ChemExcel/ja.html> から `manifest.xml` をダウンロードします。
+2. `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef` にコピーします。`wef` フォルダーがなければ作ります。
+3. Excel を起動し直し、**ホーム** > **アドイン** > **RDKit for Excel** を選びます。
+
+Microsoft の説明は [Sideload Office Add-ins on Mac](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/sideload-an-office-add-in-on-mac)(英語)に、削除の方法は [Clear the Office cache](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache)(英語)にあります。
 
 ### Excel on the web
 
@@ -74,7 +84,7 @@ RDKit.js も、このサイトには置いていません。公開版のアド�
 3. **マイ アドインのアップロード** を選び、`manifest.xml` を指定して **アップロード** を押します。
 4. `=RDKIT.MOLLOGP("c1ccccc1C")` と入力します。答えは約 1.995 です。`=RDKIT.STRUCTURE("c1ccccc1C")` では、トルエンの画像が表示されます。
 
-この手順は、個人の Microsoft アカウントで確認しました。組織のアカウントでは、まだ確認していません。管理者による配布は組織向けです。
+この手順は、個人の Microsoft アカウントと組織のアカウントの両方で確認しました。組織向けの、管理者による配布も確認済みです。
 
 メニューの日本語の表示は、少し違うかもしれません。アドインはブラウザーに記憶されるので、別のブラウザーを使うときや、ブラウザーのキャッシュを消した後は、もう一度アップロードします。Microsoft の説明は [Manually sideload an add-in to Office on the web](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/sideload-office-add-ins-for-testing)(英語)にあります。
 
@@ -89,8 +99,9 @@ RDKit.js も、このサイトには置いていません。公開版のアド�
 - [x] `=RDKIT.STRUCTURE("c1ccccc1CO",,,"[OH]")` でヒドロキシ基が強調表示される
 - [x] ブックを保存して閉じ、開き直しても画像が残っている
 - [x] Excel on the web でも、数式と画像が使える
+- [x] Mac 版の Excel でも動く
 - [ ] サーバーを止めても画像が残っている
-- [ ] セルの並べ替え、フィルター、サイズ変更に画像が追従する
+- [x] セルの並べ替え、フィルター、サイズ変更に画像が追従する
 
 ## テスト
 

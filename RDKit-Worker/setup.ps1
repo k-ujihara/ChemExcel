@@ -46,6 +46,16 @@ if (-not $upToDate) {
 # Everything here goes into the installer, so whatever else was left here goes away.
 Get-ChildItem $dist | Where-Object { $_.Name -ne 'python' } | Remove-Item -Recurse -Force
 Copy-Item "$PSScriptRoot\rdkit_worker.py" "$dist\rdkit_worker.py"
+
+# The installer hands Python and these packages on, so each has to come with its licence. One
+# that THIRD-PARTY.txt has no heading for is new, or a new version: look up its licence, and
+# those of the libraries inside it, and add them. RDKit writes 2026.09.3 where pip has 2026.9.3.
+$notices = Get-Content -Encoding UTF8 "$PSScriptRoot\licenses\THIRD-PARTY.txt" | ForEach-Object { $_.Trim() -replace '\.0+(?=\d)', '.' }
+$parts = @(Get-ChildItem "$python\Lib\site-packages" -Filter *.dist-info | ForEach-Object { $_.Name -replace '-([^-]+)\.dist-info$', ' $1' })
+if (-not $parts) { throw 'No Python packages were found to look up in THIRD-PARTY.txt.' }
+$parts += "Python $((Get-Item "$python\python.exe").VersionInfo.ProductVersion)"
+$unnamed = $parts | Where-Object { $notices -notcontains $_ }
+if ($unnamed) { throw "RDKit-Worker\licenses\THIRD-PARTY.txt does not name: $($unnamed -join ', ')" }
 Copy-Licenses "$PSScriptRoot\licenses" $dist
 
 # The worker is the only place a worksheet function is declared. Ask it what it offers,

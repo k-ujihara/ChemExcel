@@ -19,8 +19,7 @@ Excel carries. Molecules never leave the machine: the server only hands out the 
 `RDKIT.STRUCTURE`, which carries its SMILES as alternative text.
 
 The picture is a `LocalImage` cell value. That is a **preview** API: Microsoft says not to
-use it in production, and does not document returning one from a custom function. It works
-in Excel for Windows, build 20625, and in Excel on the web.
+use it in production, and does not document returning one from a custom function.
 
 What it offers
 --------------
@@ -82,7 +81,6 @@ RDKit.js is not on our site either. The published add-in loads the official npm 
 [`@rdkit/rdkit`](https://www.npmjs.com/package/@rdkit/rdkit), from [jsDelivr](https://www.jsdelivr.com/),
 always in the version it was published with. The browser refuses a file whose hash is not the
 one written in the add-in. Where a network blocks `cdn.jsdelivr.net`, no function works.
-Version 1.0.0 has its RDKit.js on our site.
 
 ### Publishing
 
@@ -93,13 +91,25 @@ A version that is published never changes. If the version is not raised, only th
 is updated, and the run shows a warning when the add-in has changes that were not published.
 
 The `gh-pages` branch keeps the files of all versions. Do not delete it or anything in it:
-installed add-ins load their files from there. The files at its top, such as `taskpane.html`
-and `src`, are version 1.0.0, which came before the folders.
+installed add-ins load their files from there.
 
 The front page is `index.html` in English and `ja.html` in Japanese, to be changed together. To
 see what would be published, run `.\publish.ps1 -Site <an empty folder>`. It uploads nothing.
 For another host, add `-BaseUrl` with its address, and upload the folder there. The host has to
 serve files over HTTPS without asking for a sign-in.
+
+### Excel for Mac
+
+The add-in works in Excel for Mac too. `install.cmd` is for Windows; here the manifest goes
+into a folder that Excel reads when it starts:
+
+1. Download `manifest.xml` from <https://k-ujihara.github.io/ChemExcel/>.
+2. Copy it into `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef`. Create the
+   folder `wef` if there is none.
+3. Start Excel again and choose **Home** > **Add-ins** > **RDKit for Excel**.
+
+Microsoft describes this under [Sideload Office Add-ins on Mac](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/sideload-an-office-add-in-on-mac),
+and removing an add-in under [Clear the Office cache](https://learn.microsoft.com/en-us/office/dev/add-ins/testing/clear-cache).
 
 ### Excel on the web
 
@@ -113,8 +123,8 @@ manifest instead:
 4. Enter `=RDKIT.MOLLOGP("c1ccccc1C")`. The answer is about 1.995.
    `=RDKIT.STRUCTURE("c1ccccc1C")` shows a picture of toluene.
 
-This has been tried with a personal Microsoft account, and not yet with one of an
-organization. Deployment by an administrator is for organizations only.
+This has been tried with a personal Microsoft account and with one of an organization, and
+so has deployment by an administrator, which is for organizations only.
 
 The browser remembers the add-in, so it has to be uploaded again in another browser, or after
 the browser's cache is cleared. Microsoft describes this under
@@ -133,8 +143,9 @@ What to find out in Excel
 - [x] `=RDKIT.STRUCTURE("c1ccccc1CO",,,"[OH]")` highlights the hydroxyl group
 - [x] The picture is still there after saving, closing and opening the workbook
 - [x] The formulas and the picture work in Excel on the web as well
+- [x] The add-in works in Excel for Mac as well
 - [ ] The picture is still there with the server stopped
-- [ ] It follows sorting, filtering and resizing of its cell
+- [x] It follows sorting, filtering and resizing of its cell
 
 Tests
 -----

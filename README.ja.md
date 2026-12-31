@@ -14,9 +14,10 @@ Excel の数式で分子を扱えます。セルに SMILES、InChI、MOL ブロ�
 | ---- | ---- |
 | Windows 版の Excel で、管理者としてインストールできる | [RDKit-Excel か CDK-Excel、または両方](#rdkit-excel-と-cdk-excel) |
 | Microsoft 365 の Windows 版 Excel で、管理者権限がない | [RDKit-Web](#rdkit-web) |
+| Mac 版の Excel | [RDKit-Web](#rdkit-web) |
 | Excel on the web | [RDKit-Web](#rdkit-web) |
 
-Mac 版の Excel には対応していません。どのアドインも、Java や Python は不要です。
+RDKit-Excel と CDK-Excel は Windows 版の Excel 専用です。どのアドインも、Java や Python は不要です。
 
 ### RDKit-Excel と CDK-Excel
 
@@ -33,7 +34,7 @@ Mac 版の Excel には対応していません。どのアドインも、Java �
 
 ### RDKit-Web
 
-**[RDKit-Web のページ](https://k-ujihara.github.io/ChemExcel/ja.html)** を開き、Windows 版 Excel か Excel on the web の手順に従います。起動するときにインターネット接続が必要です。
+**[RDKit-Web のページ](https://k-ujihara.github.io/ChemExcel/ja.html)** を開き、Windows 版 Excel、Mac 版 Excel、Excel on the web のうち、お使いのものの手順に従います。起動するときにインターネット接続が必要です。
 
 ## できること
 
